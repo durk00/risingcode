@@ -82,6 +82,10 @@ To see them without waiting, add `?wx=sunny&time=night&meteors=often` (one every
 
 On a Chromebook, stars could look like they were shining through the roof. The roof was always drawn over the stars, but at night it's nearly the sky's own color, and on a screen with less contrast its edge disappears, so a star just above the roof line looked like it was on it. Stars (and shooting stars) now keep a clear margin around the roof, the chimney and the walls (`houseOutline` in `winter.js`).
 
+## Every script loads fresh with a new version (V160)
+
+On V159, William's Chromebook showed V159 in the menu and a clear night sky with `?wx=sunny&time=night&meteors=often`, but no shooting stars. The live site drew them fine in testing (8 in 20 seconds in Chrome). The likely cause: GitHub Pages tells browsers to keep each file for 10 minutes (`max-age=600`), and an address with a new `?` part loads a fresh `index.html` (so the menu says the new version) while `winter.js` can still come from the browser's copy of the old version, which never asks for shooting stars. Every `<script>` in `index.html` now ends in `?v=160`, so a new `index.html` always pulls the matching scripts. **When the version goes up, change the `?v=` number on the script lines too** (one find-and-replace), along with the hint line.
+
 ## Volume on the radio set (V152)
 
 The three orange lines on the radio set's top bar, between SPORTS and the minimize bar, are now the volume (`radio.js`): a round amber knob on the lines, with small amber notches above and below that light up to the level. Drag it or tap where you want it (touch on iPad and iPhone, mouse on a Chromebook; arrow keys work too). A drag on it never swipes the set closed or moves the scenes. On a phone it gets its own row under the buttons, since there's no room beside them. The level is kept on the device (`risingcode_volume`).
