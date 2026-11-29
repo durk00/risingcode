@@ -7,7 +7,8 @@
 // Weather Service, api.weather.gov), refreshed every hour. The sky and the ground
 // both follow it:
 //   day or night   from the forecast period that's on now (sun by day; moon and
-//                  stars by night)
+//                  stars by night; V159: now and then a shooting star on a clear
+//                  night, more around the meteor showers, see meteors.js)
 //   sky            clear / partly cloudy / cloudy / fog, from that period's words
 //   falling        rain, snow, or a mix, from the same words; snow comes down
 //                  light / moderate / heavy by the forecast rate
@@ -218,13 +219,47 @@
     const f = x < mid ? (x - l) / (mid - l) : (r - x) / (r - mid);
     return top + (peak - top) * f;
   }
+  // V159: the house's outline (roof, chimney and walls) pushed out by m pixels on every side, as a
+  // polygon, for keeping the stars and the shooting stars off it.
+  let houseKeep = [];
+  function houseOutline(m) {
+    const { x: hx, w, top, peak, eave, base } = house, c = house.chimney;
+    const l = hx - eave - m, r = hx + w + eave + m, mid = hx + w / 2;
+    const slope = (x) => roofY(Math.max(hx - eave, Math.min(hx + w + eave, x))) - m * 1.3;
+    const pts = [[l, top + m * 0.3], [mid, peak - m * 1.3]];
+    if (c) {
+      const cl = c.x - m, cr = c.x + c.w + m;
+      if (cl > mid) pts.push([cl, slope(cl)], [cl, c.top - m], [cr, c.top - m], [cr, slope(cr)]);
+      else pts.push([cl, c.top - m], [cr, c.top - m], [cr, slope(cr)]);
+    }
+    pts.push([r, top + m * 0.3], [r, base + m], [l, base + m]);
+    return pts;
+  }
+  function inOutline(pts, x, y) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
   function layout() {
     const hw = Math.min(W * 0.26, H * 0.36), hh = hw * 0.6, hx = W * 0.62 - hw / 2;
     const base = groundY(W * 0.62) + H * 0.012;
     house = { x: hx, w: hw, h: hh, base, top: base - hh, peak: base - hh - hw * 0.42, eave: hw * 0.08 };
     const chx = hx + hw * 0.7;
     house.chimney = { x: chx, w: hw * 0.09, top: roofY(chx) - hw * 0.2 };
-    stars = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.6, r: Math.random() * 1.1 + 0.3, p: Math.random() * 6.3 }));
+    // V159: no star sits on the house or right against it. The roof is drawn after the stars, so it
+    // always covered them, but at night the roof is nearly the sky's own color (#121822 against about
+    // #0b1421), and on a screen with less contrast, like a Chromebook's, its edge disappears: a star
+    // just above the roof line then looked like it was shining through the roof. Stars now keep a
+    // margin clear around the roof, the chimney and the walls (houseOutline), and so do shooting stars.
+    houseKeep = houseOutline(Math.max(6, hw * 0.05));
+    stars = [];
+    for (let n = Math.round(W * H / 9000), tries = 0; stars.length < n && tries < n * 4; tries++) {
+      const s = { x: Math.random() * W, y: Math.random() * H * 0.6, r: Math.random() * 1.1 + 0.3, p: Math.random() * 6.3 };
+      if (!inOutline(houseKeep, s.x, s.y)) stars.push(s);
+    }
     trees = [];
     for (let i = 0; i < 9; i++) {
       const x = (i < 5 ? W * (0.03 + i * 0.085) : W * (0.86 + (i - 5) * 0.045)) + (Math.random() - 0.5) * W * 0.03;
@@ -339,6 +374,12 @@
       else moon(b.x, b.y, br * 0.8, '#e8eef6');                                    // tonight's real phase
       ctx.globalAlpha = 1;
     }
+    // V159: now and then a shooting star (meteors.js), clear nights only, in front of the moon
+    // (meteors burn up in our own air) and kept off the house.
+    if (window.Meteors) Meteors.draw(ctx, {
+      W, H, light, cover, lat: LAT, lon: LON, place, outline: houseKeep, inside: (x, y) => inOutline(houseKeep, x, y),
+      clearSky: wx.sky === 'clear' && (wx.fall || 'none') === 'none' && !wx.fog && (wx.status === 'ok' || wx.status === 'preview'),
+    });
     // Clouds: puffy groups of circles drifting right to left; white by day, grey when heavy.
     if (cover > 0.02) {
       const n = Math.ceil(clouds.length * Math.min(1, cover + 0.2));
@@ -1004,6 +1045,8 @@
 
   window.WinterScene = {
     moonPhaseName: () => moonPhaseName(),
+    // V159: for checking the house keeps clear of stars: the outline, and how many stars fall inside it.
+    houseCheck: () => ({ outline: houseKeep, stars: stars.length, starsInside: stars.filter(s => inOutline(houseKeep, s.x, s.y)).length, house }),
     drawMoon(c, cx, cy, R, age) { const keep = ctx; ctx = c; moon(cx, cy, R, '#e8eef6', age); ctx = keep; },   // for checking the phases
     // The forecast-box weather icon, shared with the weather station page (V40).
     icon(words, night, cx, cy, r, c) { const keep = ctx; ctx = c || ctx; icon(readWords(words), night, cx, cy, r); ctx = keep; },

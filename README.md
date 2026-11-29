@@ -67,6 +67,21 @@ When a new NOAA alert comes in, a short, soft three-note chime plays once (`aler
 
 The horses graze the way horses do (V112): head down nearly all the time; every half minute to a minute and a half one slowly raises its head over a couple of seconds, looks around a while, and slowly lowers it again. There's a herd of 2 to 4 horses (V117), usually including a white one, with the run of a long paddock that goes well off the right edge of the picture, so who's in view is random: none, one or two, different ones at different times, wandering in and out slowly, grazing, heads coming up now and then. When he comes out to feed them, they come over and stand together near him. The paddock fence has a top rail in front now too, three rails high (V115). The horses have manes (V116): a neat, well-groomed band along the top of the neck with fine combed lines lying back, and a short forelock; silver-gray on the white horse, near black on the others.
 
+## Shooting stars, and the year's meteor showers (V159)
+
+Now and then a shooting star crosses the night sky over the house (`meteors.js`): a quick, thin streak that fades in and out in well under a second, and nothing more.
+
+- **Clear nights only.** NOAA's words have to say clear, with nothing falling and no fog, and it has to be dark enough for stars. Partly cloudy, cloudy, rain, snow, fog, daytime, or the forecast still loading: none.
+- **Rare.** On an ordinary clear night, about one every three nights' worth of dark (`SPORADIC_PER_HOUR`).
+- **The meteor showers are built in**, with the International Meteor Organization's dates: the Quadrantids (Jan 3–4), Lyrids (Apr 21–22), Eta Aquariids (May 5–6), Southern Delta Aquariids and Alpha Capricornids (late July), Perseids (Aug 12–13), Draconids (Oct 8–9), Orionids (Oct 21–22), Southern and Northern Taurids (early and mid November), Leonids (Nov 16–17), Geminids (Dec 13–14) and Ursids (Dec 21–22). While one is active it adds meteors on top of the ordinary ones, rising to its peak night and falling away after, in proportion to its strength. The Geminids and the Perseids bring the most, about one every two to three hours at their peaks. A shower only counts while its radiant is up, more the higher it is, so the Perseids pick up after midnight and the Geminids are good from mid evening. Shower meteors fly away from their radiant, the way the real ones do. A bright moon high up hides some.
+- **Never on the house.** Shooting stars draw behind the house and stay out of a margin around the roof, the chimney and the walls.
+
+To see them without waiting, add `?wx=sunny&time=night&meteors=often` (one every few seconds). Add `?meteordate=2026-12-14T02:00` to make the calendar act as if it were that moment. `Meteors.rate()` in the console gives the current rate and what makes it up.
+
+## Stars kept off the roof (V159)
+
+On a Chromebook, stars could look like they were shining through the roof. The roof was always drawn over the stars, but at night it's nearly the sky's own color, and on a screen with less contrast its edge disappears, so a star just above the roof line looked like it was on it. Stars (and shooting stars) now keep a clear margin around the roof, the chimney and the walls (`houseOutline` in `winter.js`).
+
 ## Volume on the radio set (V152)
 
 The three orange lines on the radio set's top bar, between SPORTS and the minimize bar, are now the volume (`radio.js`): a round amber knob on the lines, with small amber notches above and below that light up to the level. Drag it or tap where you want it (touch on iPad and iPhone, mouse on a Chromebook; arrow keys work too). A drag on it never swipes the set closed or moves the scenes. On a phone it gets its own row under the buttons, since there's no room beside them. The level is kept on the device (`risingcode_volume`).
