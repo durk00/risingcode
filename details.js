@@ -117,7 +117,7 @@
         const dp = pNow && old ? (pNow - old.barometricPressure.value) / 3386.39 : null;
         const trend = dp === null ? '' : dp > 0.02 ? 'RISING' : dp < -0.02 ? 'FALLING' : 'STEADY';
         d.now = { station: (st.properties.name || st.properties.stationIdentifier).toUpperCase(), when, fromStation: true,
-          temp: cToF(val(o.temperature)), words: window.WxNow ? WxNow.describe(o) : (o.textDescription || ''),   // V58: built from the cloud layers when NOAA leaves the words blank
+          temp: cToF(val(o.temperature)), words: window.WxNow ? WxNow.withCover(WxNow.describe(o), WxNow.machineClear(o), d.sky[0]) : (o.textDescription || ''),   // V58: built from the cloud layers when NOAA leaves the words blank; V161: an automatic "clear" (blind above 12,000 ft) gives way to this hour's cloud cover
           rh: val(o.relativeHumidity) ?? hour.rh, dew: val(o.dewpoint) !== null ? cToF(val(o.dewpoint)) : hour.dew,
           wind: val(o.windSpeed) !== null ? kmhToMph(val(o.windSpeed)) : hour.wind, gust: val(o.windGust) !== null ? kmhToMph(val(o.windGust)) : hour.gust,
           dir: compass(val(o.windDirection)), deg: val(o.windDirection), pressure: val(o.barometricPressure) ? val(o.barometricPressure) / 3386.39 : null, trend };

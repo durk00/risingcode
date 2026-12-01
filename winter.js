@@ -149,8 +149,8 @@
       // snow shows when it's really coming down and not when it's only "a chance".
       // V58: read through WxNow, which checks the last several readings of the nearest stations
       // and builds the words from the measurements when NOAA leaves them blank.
-      let observed = '', obsSky = '';
-      try { const now = window.WxNow && await WxNow.latest(pt.properties.observationStations); if (now) { observed = now.words; obsSky = now.sky || ''; if (!stale()) windObs = windFrom(now.o); } }
+      let observed = '', obsSky = '', obsClr = false;
+      try { const now = window.WxNow && await WxNow.latest(pt.properties.observationStations); if (now) { observed = now.words; obsSky = now.sky || ''; obsClr = !!now.clr; if (!stale()) windObs = windFrom(now.o); } }
       catch (e) { /* the forecast alone still drives the scene */ }
       const obsHeavy = /heavy/i.test(observed), obsLight = /light|drizzle|flurr/i.test(observed);
       // V157: the sky is what the nearby stations see between them (obsSky), not one farther station alone.
@@ -160,6 +160,14 @@
       // falling. A false rain is worse than a missed one (V58).
       else if (chance && fall !== 'none') fall = 'none';
       const g = grid.properties;
+      // V161: a "clear" that is only the airport's CLR (it can't see above 12,000 ft) gives way to
+      // NOAA's cloud cover for this hour, so Home shows the high overcast that's really there.
+      if (obsClr && fall === 'none' && sky === 'clear') {
+        let cover = null;
+        for (const v of (g.skyCover && g.skyCover.values) || []) { const [s, d] = v.validTime.split('/'); const st = Date.parse(s); if (st <= now && now < st + hoursOf(d) * 3600e3) cover = v.value; }
+        const w = WxNow.coverWords(cover);
+        if (w) { sky = readWords(w).sky; observed = w; }
+      }
       const midnight = new Date(); midnight.setHours(24, 0, 0, 0);
       const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
       let rate = 0, todayTotal = 0, ahead = 0, first = null;

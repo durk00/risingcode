@@ -47,6 +47,30 @@
     return null;
   }
   const RANK_WORDS = ['Clear', 'Clear', 'Partly Cloudy', 'Mostly Cloudy', 'Cloudy'];
+  // V161 (Dec 1, 2026, William's report: the weather station said CLEAR at dusk under a 71%
+  // cloudy sky, and Home showed stars): the airport's automatic station can only see clouds up
+  // to 12,000 feet. When it sees none that low it reports "CLR", which NOAA turns into "Clear",
+  // even with a solid deck of high cloud overhead. So a "clear" that comes only from CLR (no
+  // cloud layer reported, nothing falling) is treated as "clear below 12,000 feet": NOAA's own
+  // cloud cover for this hour decides the sky instead. A person's "SKC" (sky clear) still counts.
+  function machineClear(o) {
+    if (!o) return false;
+    const layers = (o.cloudLayers || []).filter(l => l && l.amount);
+    if (layers.some(l => l.amount !== 'CLR')) return false;
+    if ((o.presentWeather || []).length) return false;
+    const w = String(o.textDescription || '').trim().toLowerCase();
+    return !w || /^(clear|fair|sunny|mostly clear|mostly sunny)$/.test(w);
+  }
+  // NOAA's cloud-cover percent in words (its own breakpoints); null means clear enough to keep "Clear".
+  function coverWords(p) {
+    if (p === null || p === undefined || isNaN(p)) return null;
+    return p >= 88 ? 'Cloudy' : p >= 63 ? 'Mostly Cloudy' : p >= 38 ? 'Partly Cloudy' : null;
+  }
+  // The words to show: the station's, unless its "clear" is only CLR and the forecast says cloudy.
+  function withCover(words, clr, coverPct) {
+    if (!clr || !/^(clear|fair|sunny|mostly clear|mostly sunny)$/i.test(String(words || '').trim())) return words;
+    return coverWords(coverPct) || words;
+  }
   // The newest reading with words (given or built) from the nearby stations, or null.
   // V157 (Nov 27, 2026, William's report: the scene showed a partly clear sky with the sun out while
   // it was overcast at the house): the State College airport's hourly readings came through blank,
@@ -86,7 +110,9 @@
       const ranks = reads.filter(r => r && r.cloud !== null).map(r => r.cloud).sort((a, b) => a - b);
       if (ranks.length) sky = RANK_WORDS[ranks[Math.floor(ranks.length / 2)]];
     }
-    return { o: best.o, words: best.words, station: best.station, sky, stations: reads.filter(Boolean).map(r => r.station + ': ' + r.words) };
+    // V161: was the "clear" only the automatic stations' CLR (blind above 12,000 ft)?
+    const clr = sky === 'Clear' && reads.filter(r => r && r.cloud === 0).every(r => machineClear(r.o)) && machineClear(best.o);
+    return { o: best.o, words: best.words, station: best.station, sky, clr, stations: reads.filter(Boolean).map(r => r.station + ': ' + r.words) };
   }
-  window.WxNow = { describe, latest };
+  window.WxNow = { describe, latest, machineClear, coverWords, withCover };
 })();

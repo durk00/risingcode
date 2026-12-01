@@ -6,6 +6,10 @@ Outside In is a window. It shows what is really happening outside your house rig
 
 Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (`howto.js`, V89). The first-time guide points there too. The app's name is set at the top of `howto.js` and in `index.html` (the page title and the home-screen name).
 
+
+## "Clear" that wasn't (V161)
+
+The airport's automatic weather station can only see clouds up to 12,000 feet. When it sees none that low it reports "CLR", which NOAA turns into "Clear", even under a solid deck of high cloud. On Dec 1 the weather station said CLEAR at dusk with NOAA's cloud cover at 71%, and Home showed a starry sky. Now a "clear" that comes only from that automatic CLR (no cloud layer reported, nothing falling) gives way to NOAA's cloud cover for this hour: 38% and up is Partly Cloudy, 63% Mostly Cloudy, 88% Cloudy. Both the weather station's words and icon and Home's sky follow it. A station that reports a real cloud layer, or a person's "sky clear", still decides as before.
 ## Use it on an iPad
 
 1. Open `index.html` in Safari (or the GitHub Pages link, if Pages is turned on for this repo).
