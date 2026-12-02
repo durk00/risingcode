@@ -7,6 +7,10 @@
 // slowly, grazing with their heads down, now and then lifting a head to look around. Stocky and
 // heavy: a big crest of muscle over the shoulders, short legs, a broad head with short horns, a
 // loose dewlap under the throat, a tail with a tuft. Same herd all day; a new pick each day.
+// What they eat follows the season (William): from late April through October they graze the pasture
+// grass; from November into April the grass is done, so a round bale of hay sits in a steel ring feeder
+// near the right end, and the bulls spend much of the day there, heads in the ring. The bale goes down
+// over about a week and a fresh one replaces it.
 // Drawn from homestead.js (after the panels, so the pasture is in front of them).
 // Preview for checking: ?bulls brings them all into view now.
 (() => {
@@ -23,6 +27,24 @@
     { coat: '#8a4e2c', face: null },          // red
   ];
   let herd = null, herdDay = '';
+  // Hay season: the grass isn't growing (November through mid-April).
+  const haySeason = (d) => { const m = d.getMonth(), day = d.getDate(); return m >= 10 || m <= 2 || (m === 3 && day < 20); };
+  function drawFeeder(ctx, x, y, S, light, left) {
+    const r = S * 0.2, bh = r * 1.1 * (0.35 + 0.65 * left);                        // the bale shrinks as it's eaten
+    // The bale: tan hay, loose on top, inside the ring.
+    ctx.fillStyle = shade('#b99a5c', light); ctx.beginPath(); ctx.ellipse(x, y - bh * 0.5, r * 0.92, bh * 0.55, 0, 0, 6.3); ctx.fill();
+    ctx.strokeStyle = shade('#8f7442', light); ctx.lineWidth = Math.max(0.8, S * 0.008);
+    for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(x + k * r * 0.3, y - bh * 0.15); ctx.lineTo(x + k * r * 0.28 + r * 0.05, y - bh * 0.95); ctx.stroke(); }
+    // Scattered hay on the ground around it.
+    ctx.fillStyle = shade('#a88a50', light); ctx.beginPath(); ctx.ellipse(x, y, r * 1.35, r * 0.18, 0, 0, 6.3); ctx.fill();
+    // The steel ring feeder: a top and bottom rail with bars between.
+    ctx.strokeStyle = shade('#4d5a52', light); ctx.lineWidth = Math.max(1.2, S * 0.018);
+    const top = y - r * 0.95, bot = y - r * 0.15;
+    ctx.beginPath(); ctx.moveTo(x - r, top); ctx.lineTo(x + r, top); ctx.moveTo(x - r, bot); ctx.lineTo(x + r, bot); ctx.stroke();
+    ctx.lineWidth = Math.max(0.8, S * 0.01);
+    for (let k = 0; k <= 8; k++) { const bx = x - r + (2 * r) * k / 8; ctx.beginPath(); ctx.moveTo(bx, top); ctx.lineTo(bx + r * 0.08, bot); ctx.stroke(); }
+    ctx.lineWidth = Math.max(1.2, S * 0.018); ctx.beginPath(); ctx.moveTo(x - r, top); ctx.lineTo(x - r, y); ctx.moveTo(x + r, top); ctx.lineTo(x + r, y); ctx.stroke();   // legs
+  }
 
   function lay(env, L) {
     const S = L.S, a = L.arr;
@@ -30,6 +52,7 @@
     p.back = a.base + env.H * 0.012;           // the wire line between the bulls and the panels
     p.base = a.base + env.H * 0.09;            // the front wire line
     p.h = S * 0.24;                            // the wire's height (four strands)
+    p.S = S;
     return p;
   }
   function pick(env, p) {
@@ -37,13 +60,13 @@
     const order = r() < 0.5 ? [0, 1, 2] : [1, 0, 2];
     for (let i = 0; i < n; i++) {
       const b = BREEDS[order[i]];
-      const x = preview ? p.x1 * (0.82 - 0.36 * i) : p.x0 + (p.x1 - p.x0) * r();
-      list.push({ x, depth: preview ? [0.35, 0.75, 0.5][i] : 0.25 + 0.6 * r(), dir: r() < 0.5 ? 1 : -1, coat: b.coat, face: b.face, next: 0, head: 0, headTo: 0, headNext: 0, to: undefined, tail: r() * 6 });
+      const fxp = p.x1 - p.S * 0.9, x = preview ? [fxp - p.S * 0.62, fxp + p.S * 0.62, p.x1 * 0.22][i] : p.x0 + (p.x1 - p.x0) * r();
+      list.push({ x, depth: preview ? [0.4, 0.75, 0.5][i] : 0.25 + 0.6 * r(), dir: preview ? [1, -1, 1][i] : r() < 0.5 ? 1 : -1, coat: b.coat, face: b.face, next: 0, head: 0, headTo: 0, headNext: +env.now + (5 + 40 * r()) * 1000, to: undefined, tail: r() * 6 });
     }
     return list;
   }
 
-  function drawBull(ctx, a, y, s, light, t) {
+  function drawBull(ctx, a, y, s, light, t, atRing) {
     ctx.save(); ctx.translate(a.x, y); ctx.scale(a.dir, 1);
     const col = shade(a.coat, light), dark = shade(a.coat, light * 0.7);
     ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineCap = 'round';
@@ -58,7 +81,7 @@
     ctx.beginPath(); ctx.ellipse(s * 0.26, -s * 0.58, s * 0.26, s * 0.19, -0.25, 0, 6.3); ctx.fill();
     // Head: grazing (down) most of the time, up now and then. a.head 0 down, 1 up, eased.
     const u = a.head * a.head * (3 - 2 * a.head);
-    const hx = s * 0.6, hy = -s * (0.13 + 0.42 * u);
+    const hx = s * 0.6, hy = -s * ((atRing ? 0.3 : 0.13) + (atRing ? 0.25 : 0.42) * u);   // at the hay ring the head goes into the ring, not to the ground
     ctx.lineWidth = s * 0.24; ctx.beginPath(); ctx.moveTo(s * 0.36, -s * 0.52); ctx.lineTo(hx - s * 0.04, hy - s * 0.04); ctx.stroke();   // short, thick neck
     // Dewlap: the loose skin hanging under the throat (white on a Hereford, like the face and the brisket).
     if (a.face) { ctx.fillStyle = shade(a.face, light); ctx.beginPath(); ctx.ellipse(s * 0.38, -s * 0.38, s * 0.1, s * 0.12, 0.3, 0, 6.3); ctx.fill(); }   // white brisket
@@ -109,11 +132,17 @@
       });
     };
     wireLine(p.back, Math.max(-20, p.x0), p.x1);                                   // behind the bulls, in front of the panels
+    const hay = haySeason(env.now), fx = p.x1 - S * 0.9, fy = p.back + (p.base - p.back) * 0.45;
+    const baleLeft = 1 - ((Math.floor(+env.now / 864e5) % 7) + (env.now.getHours() / 24)) / 7;   // a fresh bale every 7 days
+    if (hay) drawFeeder(ctx, fx, fy, S, light, baleLeft);
     const nowMs = +env.now;
     for (const a of herd) {
       if (nowMs > a.next) {                                                        // a slow wander now and then
         a.next = nowMs + rnd(40, 200) * 1000;
-        a.to = preview ? Math.max(S * 0.6, Math.min(p.x1 - S * 0.6, a.x + rnd(-1, 1) * S)) : p.x0 + S * 0.5 + (p.x1 - p.x0 - S * 1.2) * Math.random();
+        a.to = preview ? a.x
+          : hay && Math.random() < 0.6 ? fx + (Math.random() < 0.5 ? -1 : 1) * S * rnd(0.45, 0.6)     // hay season: most of the time at the feeder
+          : p.x0 + S * 0.5 + (p.x1 - p.x0 - S * 1.2) * Math.random();
+        if (hay && Math.abs(a.to - fx) < S) a.depth = 0.45 + (a.to < fx ? -0.08 : 0.08);  // standing round the ring
       }
       if (a.to !== undefined) { const step = 0.1 * dt * 60; if (Math.abs(a.to - a.x) > step) { a.dir = a.to > a.x ? 1 : -1; a.x += a.dir * step; } }
       if (nowMs >= a.headNext) {                                                   // head down 30-120 s, up 5-15 s
@@ -125,7 +154,7 @@
     for (const a of [...herd].sort((m, n) => m.depth - n.depth)) {                 // farther ones first
       if (a.x < -S) continue;                                                      // out of sight down the pasture
       const y = p.back + (p.base - p.back) * a.depth, sc = 0.86 + 0.14 * a.depth;
-      drawBull(ctx, a, y, S * 0.46 * sc, light, t);
+      drawBull(ctx, a, y, S * 0.46 * sc, light, t, hay && Math.abs(a.x - fx) < S * 0.75);
     }
     wireLine(p.base, Math.max(-20, p.x0), p.x1);                                   // the front line
     // The right end, closing it in: a short run of wire from the back corner to the front corner.
