@@ -90,10 +90,10 @@
     const hx = s * 0.6, hy = -s * ((atRing ? 0.3 : 0.13) + (atRing ? 0.25 : 0.42) * u);   // at the hay ring the head goes into the ring, not to the ground
     ctx.lineWidth = s * 0.24; ctx.beginPath(); ctx.moveTo(s * 0.36, -s * 0.52); ctx.lineTo(hx - s * 0.04, hy - s * 0.04); ctx.stroke();   // short, thick neck
     // Dewlap: the loose skin hanging under the throat (white on a Hereford, like the face and the brisket).
-    if (a.face) { ctx.fillStyle = shade(a.face, light); ctx.beginPath(); ctx.ellipse(s * 0.38, -s * 0.38, s * 0.1, s * 0.12, 0.3, 0, 6.3); ctx.fill(); }   // white brisket
+    if (a.face && a.kind !== 'cow') { ctx.fillStyle = shade(a.face, light); ctx.beginPath(); ctx.ellipse(s * 0.38, -s * 0.38, s * 0.1, s * 0.12, 0.3, 0, 6.3); ctx.fill(); }   // white brisket (Hereford); the black baldy's white is her face only
+    else ctx.fillStyle = col;
     ctx.beginPath(); ctx.moveTo(s * 0.34, -s * 0.42); ctx.quadraticCurveTo(s * 0.44, -s * 0.26 + s * 0.12 * (1 - u), hx - s * 0.06, hy + s * 0.06); ctx.lineTo(hx - s * 0.1, hy - s * 0.04); ctx.closePath(); ctx.fill();
     ctx.fillStyle = col;
-    if (a.face) { ctx.strokeStyle = shade(a.face, light); ctx.lineWidth = s * 0.07; ctx.beginPath(); ctx.moveTo(s * 0.42, -s * 0.6); ctx.lineTo(hx - s * 0.06, hy - s * 0.1); ctx.stroke(); }   // Hereford: white along the top of the neck
     // Broad head and muzzle.
     ctx.fillStyle = a.face ? shade(a.face, light) : col;
     ctx.beginPath(); ctx.ellipse(hx + s * 0.04, hy + s * 0.02, s * 0.15, s * 0.11, 1.0 - 0.8 * u, 0, 6.3); ctx.fill();
