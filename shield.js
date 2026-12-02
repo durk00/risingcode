@@ -208,6 +208,8 @@
       lookup('Yelp reviews', 'Customers’ own reviews on Yelp.', 'https://www.yelp.com/search?find_desc=' + enc(n) + (c ? '&find_loc=' + enc(c) : ''), 'Opens with your search filled in.');
   }
   const NOTE = '<p class="src">This page doesn’t read these sites, so it can’t tell you what they say. BBB and the review sites don’t offer a free way for a page like this to read them, and Pennsylvania’s contractor registry only answers people using its own search page.</p>';
+  // V172: the hiring checklist's numbers, readable at a glance
+  if (!document.getElementById('hire-css')) { const st = document.createElement('style'); st.id = 'hire-css'; st.textContent = '.lookup ol.hire { margin: 10px 0 2px; padding-left: 22px; } .lookup ol.hire li { margin: 0 0 8px; line-height: 1.45; }'; document.head.appendChild(st); }
   const BIZ_NOTE = '<p class="src">This page doesn’t read these sites, so it can’t tell you what they say. Each one opens on its own site with your search filled in. Put the town and state in too, like Centre Hall, PA, so you get the right one.</p>';
   function need(n, out) { if (n) return true; out.innerHTML = '<p class="help">Enter a name first.</p>'; return false; }
   $('homeForm').addEventListener('submit', (ev) => {
@@ -220,7 +222,18 @@
       // like a red flag that isn't one. The Attorney General's registration is the check that matters.
       lookup('PA Home Improvement Contractor registration', 'Pennsylvania law requires most home-improvement contractors (those doing $5,000 or more of work a year) to register with the state Attorney General. A contractor who should be registered and isn’t is a red flag. Their registration number, which starts with PA, belongs on their contract and ads.', 'https://hicsearch.attorneygeneral.gov/', 'Step 1: open the page. Step 2: type the contractor’s name or PA number in the search box. Step 3: check that the name and town match.') +
       common(n, c) +
-      `<h2>FAIR PRICE</h2><div class="lookup"><b>${na('Not available here')}</b><span>There’s no public record of what local home repairs cost, so this page won’t show a price range.</span></div>` + NOTE;
+      // V172 (William: "the common sense your brother would tell you before you hired somebody"). There's no
+      // public record of what local jobs cost, so no price is shown; this is how to get a fair one yourself.
+      `<h2>BEFORE YOU HIRE</h2><div class="lookup"><span>There’s no public record of what jobs cost around here, so this page won’t show a price. Here’s how to get a fair one:</span><ol class="hire">` +
+      ['Get at least three written quotes for the same job. Same job, same materials, so you can compare.',
+       'Be careful with a quote far below the others. Ask what they left out.',
+       'Don’t pay most of it up front. Pay a deposit, then as the work gets done.',
+       'Get a written contract with the price, the start and finish dates, and their PA registration number. In Pennsylvania you have three business days to cancel a home-improvement contract.',
+       'Ask to see proof of insurance before they start.',
+       'Pay by check or card, never cash, and keep the receipts.',
+       'Be wary of anyone who knocks on your door, especially after a storm, or pushes you to decide today.',
+       'Ask for two or three past customers you can call, and call them.'].map((t) => `<li>${esc(t)}</li>`).join('') +
+      `</ol></div>` + NOTE;
   });
   $('bizForm').addEventListener('submit', (ev) => {
     ev.preventDefault();
