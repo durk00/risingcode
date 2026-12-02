@@ -230,7 +230,7 @@
     v.textContent = V.err ? voiceTrouble(V.err)
       : talking ? 'Reading the step — listening starts when it’s done'
       : V.paused ? 'Paused — tap the screen to listen again'
-      : recLive ? (V.heard ? 'Listening · heard “' + V.heard + '”' : 'Listening…')
+      : recLive ? 'Listening… say “What’s next?”, “Go back” or “Repeat”'   // V168: no longer prints what it hears (anyone in the room, the TV); Respond on Base44 showed only the command
       : rec ? 'Starting the mic…'
       : 'Not listening — tap the screen to start';
   }
