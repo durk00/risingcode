@@ -9,6 +9,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## Outside text stays text (V165)
+
+The radio's station line and the TV's movie line were set as HTML. The station's place comes from Radio Browser, a public list anyone can edit, and the movie's details from the Internet Archive's public uploads, so a booby-trapped entry could in principle have slipped code onto the page. Both lines are now set as plain text. Everything else that shows outside text (scores, books, the TV guide, meals) already escaped it.
 ## New icon (V164)
 
 The home-screen icon is now a bold black X on cream, the four arms reading as arrows pointing in (outside in), with the radio's amber power button glowing in the middle. It reads by brightness alone at any size. It came from a Gen X logo William liked, with the "GEN" taken out. The icon files carry ?v=164 so phones and Chromebooks fetch the new one; an icon already on a home screen may need removing and adding again to change.
