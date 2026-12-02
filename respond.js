@@ -211,9 +211,23 @@
     return '';
   }
   const want = () => !!(SR && open && S.screen === 'proto' && S.voice && !V.paused && !document.hidden);
+  // V166 (William: "literally step-by-step"): when voice can't work, say why in plain words and
+  // exactly what to do instead, step by step. The most likely trouble in this house: Chrome's voice
+  // goes through Google's servers, so with no internet it fails ("network"), while the buttons
+  // and the steps on screen always work.
+  function voiceTrouble(err) {
+    const buttons = '\n1. Tap the big “What’s Next ›” button at the bottom for the next step.\n2. Tap “‹ Go Back” to go back a step.\nThe buttons always work, with or without the internet.';
+    if (err === 'network') return 'Voice isn’t working: on this device it needs the internet, and there isn’t any right now. Use the buttons instead:' + buttons;
+    if (err === 'not-allowed' || err === 'service-not-allowed') return 'Voice is turned off: this app isn’t allowed to use the microphone. Use the buttons instead:' + buttons +
+      (isIOS ? '\nTo turn voice on later: open this in Safari, tap the page menu beside the web address (it may show aA), tap Website Settings, set Microphone to Allow, then tap the mic here again.'
+             : '\nTo turn voice on later: tap the small icon just left of the web address, tap Microphone (or Site settings, then Microphone), choose Allow, then tap the mic here again.');
+    if (err === 'audio-capture') return 'Voice can’t hear: no microphone was found on this device. Use the buttons instead:' + buttons;
+    return 'Voice stopped. Tap the mic or the screen to try again, or use the buttons:' + buttons;
+  }
   function voiceStatus() {
     const v = el.querySelector('.vst'); if (!v) return;
-    v.textContent = V.err ? 'Voice stopped (' + V.err + ') — tap the screen or the mic to listen again'
+    v.style.whiteSpace = V.err ? 'pre-line' : '';
+    v.textContent = V.err ? voiceTrouble(V.err)
       : talking ? 'Reading the step — listening starts when it’s done'
       : V.paused ? 'Paused — tap the screen to listen again'
       : recLive ? (V.heard ? 'Listening · heard “' + V.heard + '”' : 'Listening…')
@@ -242,6 +256,9 @@
   function startFresh() {
     hardStop();
     if (!want() || talking) return;
+    // V166: Chrome's voice needs the internet. Offline, say so now instead of failing quietly.
+    if (!isIOS && navigator.onLine === false) { V.err = 'network'; voiceStatus(); return; }
+    if (V.err === 'not-allowed' || V.err === 'audio-capture') { voiceStatus(); return; }   // the mic was refused or isn't there: don't keep trying
     let r;
     try { r = new SR(); } catch (e) { V.err = 'could not start'; voiceStatus(); return; }
     rec = r; allRecs.add(r);
@@ -448,7 +465,8 @@
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         navigator.mediaDevices.getUserMedia({ audio: true })
           .then((st) => { st.getTracks().forEach((t) => t.stop()); streams.delete(st); })
-          .catch(() => { S.voice = false; if (S.screen === 'proto') render(); });
+          // V166: before, a refused or missing mic turned voice off with no word why. Now voice stays shown and says what happened, step by step.
+          .catch((e) => { V.err = e && e.name === 'NotFoundError' ? 'audio-capture' : 'not-allowed'; hardStop(); if (S.screen === 'proto') render(); voiceStatus(); });
       }
     } catch (e) {}
   }

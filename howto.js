@@ -84,6 +84,17 @@
   <p><b>BOOKS</b>, the fourth button on the set, plays free audiobooks from LibriVox, classic books read aloud by volunteers. Pick a shelf along the top (Mystery, Adventure, Classics, Westerns, Scripture) and tap a book to start it. <b>◀◀ CHAPTER</b> and <b>CHAPTER ▶▶</b> skip back or ahead; the display shows each recording's own chapter name, the same one the reader announces; tap the bar to jump ahead or back. It remembers where you stopped, and it keeps playing with the set tucked away or the screen dark, like the radio.</p>
   <p><b>SPORTS</b>, the third button on the set, shows today's games from ESPN. Pick the league along the top: NFL, MLB, NBA, NHL, COLLEGE FB or COLLEGE BB. You see the score while a game is on and when it's final, or the start time before; the team that's ahead is brighter. <b>Tap a game</b> to open it on ESPN and follow it play by play.</p>
 
+  <h2>EMERGENCIES</h2>
+  <p>Step-by-step instructions for an emergency, like someone not breathing, choking, bleeding or having a stroke. They work without the internet. <b>Always call 911 first.</b></p>
+  <ul>
+    <li><b>Step 1.</b> Swipe down from the middle of the screen. The menu opens.</li>
+    <li><b>Step 2.</b> At the very top of the menu, tap <b>EMERGENCIES</b> (the blue star).</li>
+    <li><b>Step 3.</b> Read the short notice and tap <b>Yes — I Understand and Accept</b>.</li>
+    <li><b>Step 4.</b> Tap <b>EMERGENCY</b> and pick what's happening, or tap <b>I'm not sure what's happening</b> and answer the questions.</li>
+    <li><b>Step 5.</b> Follow the steps one at a time. Tap <b>What's Next ›</b> at the bottom for the next step, or <b>‹ Go Back</b> to go back. The speaker button reads each step out loud.</li>
+    <li><b>Talking to it (optional).</b> Tap the microphone button, then say <b>"What's next?"</b>, <b>"Go back"</b> or <b>"Repeat"</b> instead of tapping. On a Chromebook (Chrome), your voice is sent to Google to be understood, so talking only works with the internet on. On an iPhone or iPad it may work without the internet. If talking doesn't work, the screen says so and tells you what to do. <b>The buttons always work.</b></li>
+  </ul>
+
   <h2>THE MENU</h2>
   <ul>
     <li><b>SCREENSAVER</b>: which screensaver is one swipe right of Home.</li>

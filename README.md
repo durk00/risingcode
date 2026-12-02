@@ -10,6 +10,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## Emergencies: plain help when voice can't work (V166)
+
+Respond's voice commands use the browser's own speech recognition. In Chrome (the Chromebook) that sends the audio to Google's servers, so it needs the internet; on an iPhone or iPad Safari may do it on the device. When voice can't work (no internet, the microphone not allowed, no microphone), the voice box now says why in plain words and, step by step, what to do instead: the big What's Next and Go Back buttons, which always work. Offline in Chrome it says so right away instead of failing quietly. HOW IT WORKS has a new EMERGENCIES section, step by step, including that a Chromebook sends your voice to Google and that the buttons always work.
 ## Outside text stays text (V165)
 
 The radio's station line and the TV's movie line were set as HTML. The station's place comes from Radio Browser, a public list anyone can edit, and the movie's details from the Internet Archive's public uploads, so a booby-trapped entry could in principle have slipped code onto the page. Both lines are now set as plain text. Everything else that shows outside text (scores, books, the TV guide, meals) already escaped it.
