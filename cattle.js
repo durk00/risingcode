@@ -1,4 +1,4 @@
-// BULLS (Dec 2, 2026, V178): a pasture in front of the solar panels, running off the left edge of the
+// BULLS, A COW AND HER CALF (Dec 2, 2026, V178): a pasture in front of the solar panels, running off the left edge of the
 // picture the way the horses' paddock runs off the right. William: bulls are kept in with electric wire,
 // not a board fence, four strands, and fully closed in: a wire line between them and the panels, one
 // along the front and one across the right end; only the far left, out of sight, is left open. Two or three beef bulls have
@@ -60,9 +60,14 @@
     const order = r() < 0.5 ? [0, 1, 2] : [1, 0, 2];
     for (let i = 0; i < n; i++) {
       const b = BREEDS[order[i]];
-      const fxp = p.x1 - p.S * 0.9, x = preview ? [fxp - p.S * 0.62, fxp + p.S * 0.62, p.x1 * 0.22][i] : p.x0 + (p.x1 - p.x0) * r();
+      const fxp = p.x1 - p.S * 0.9, x = preview ? [fxp - p.S * 0.62, fxp + p.S * 0.62, -p.S * 2][i] : p.x0 + (p.x1 - p.x0) * r();
       list.push({ x, depth: preview ? [0.4, 0.75, 0.5][i] : 0.25 + 0.6 * r(), dir: preview ? [1, -1, 1][i] : r() < 0.5 ? 1 : -1, coat: b.coat, face: b.face, next: 0, head: 0, headTo: 0, headNext: +env.now + (5 + 40 * r()) * 1000, to: undefined, tail: r() * 6 });
     }
+    // V178 (William): a calf, black, brown and white. A calf means a mother, so a cow is in with them too:
+    // a black baldy (black with a white face), no horns, smaller than the bulls, and her calf sticks close.
+    const cx = preview ? p.x1 * 0.16 : p.x0 + (p.x1 - p.x0) * r();
+    list.push({ kind: 'cow', x: cx, depth: preview ? 0.35 : 0.3 + 0.4 * r(), dir: preview ? -1 : r() < 0.5 ? 1 : -1, coat: '#1f1b19', face: '#e6dfd3', next: 0, head: 0, headTo: 0, headNext: +env.now + (5 + 40 * r()) * 1000, to: undefined, tail: r() * 6 });
+    list.push({ kind: 'calf', x: cx + (preview ? p.S * 0.42 : 0), depth: 0, dir: 1, side: preview ? 1 : r() < 0.5 ? 1 : -1, head: 1, headTo: 1, headNext: +env.now + (5 + 20 * r()) * 1000, tail: r() * 6 });
     return list;
   }
 
@@ -78,7 +83,8 @@
     // Barrel: deep and long.
     ctx.beginPath(); ctx.ellipse(-s * 0.02, -s * 0.49, s * 0.52, s * 0.22, 0, 0, 6.3); ctx.fill();
     // The crest of muscle over the shoulders, the bull's mark.
-    ctx.beginPath(); ctx.ellipse(s * 0.26, -s * 0.58, s * 0.26, s * 0.19, -0.25, 0, 6.3); ctx.fill();
+    if (a.kind !== 'cow') { ctx.beginPath(); ctx.ellipse(s * 0.26, -s * 0.58, s * 0.26, s * 0.19, -0.25, 0, 6.3); ctx.fill(); }
+    else { ctx.fillStyle = shade('#d9a99a', light); ctx.beginPath(); ctx.ellipse(-s * 0.24, -s * 0.31, s * 0.08, s * 0.05, 0, 0, 6.3); ctx.fill(); ctx.fillStyle = col; }   // a cow: no crest; her udder
     // Head: grazing (down) most of the time, up now and then. a.head 0 down, 1 up, eased.
     const u = a.head * a.head * (3 - 2 * a.head);
     const hx = s * 0.6, hy = -s * ((atRing ? 0.3 : 0.13) + (atRing ? 0.25 : 0.42) * u);   // at the hay ring the head goes into the ring, not to the ground
@@ -95,7 +101,7 @@
     // Short horns, curving out and up, pale with dark tips.
     ctx.strokeStyle = shade('#d9cdb4', light); ctx.lineWidth = Math.max(1, s * 0.035);
     const tx = hx - s * 0.06, ty = hy - s * 0.09;
-    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx - s * 0.1, ty - s * 0.02, tx - s * 0.1, ty - s * 0.09); ctx.stroke();
+    if (a.kind !== 'cow') { ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx - s * 0.1, ty - s * 0.02, tx - s * 0.1, ty - s * 0.09); ctx.stroke(); }   // the cow has none
     // Ear.
     ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(tx - s * 0.02, ty + s * 0.04, s * 0.06, s * 0.025, -0.4, 0, 6.3); ctx.fill();
     // Tail: down from the tailhead, with a dark tuft, swishing a little.
@@ -106,6 +112,26 @@
     ctx.restore();
   }
 
+  // The calf: black, with a white face and a brown patch over the back, on legs long for its size.
+  function drawCalf(ctx, a, y, s, light, t) {
+    ctx.save(); ctx.translate(a.x, y); ctx.scale(a.dir, 1);
+    const col = shade('#211c1a', light), brown = shade('#8a4e2c', light), white = shade('#ebe5da', light);
+    ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineWidth = s * 0.08;
+    for (const lx of [-0.28, -0.18, 0.2, 0.3]) { ctx.beginPath(); ctx.moveTo(lx * s, -s * 0.48); ctx.lineTo(lx * s, -s * 0.02); ctx.stroke(); }
+    ctx.strokeStyle = white; ctx.lineWidth = s * 0.085;
+    for (const lx of [-0.28, 0.3]) { ctx.beginPath(); ctx.moveTo(lx * s, -s * 0.14); ctx.lineTo(lx * s, -s * 0.03); ctx.stroke(); }   // two white socks
+    ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, -s * 0.56, s * 0.38, s * 0.17, 0, 0, 6.3); ctx.fill();
+    ctx.fillStyle = brown; ctx.beginPath(); ctx.ellipse(-s * 0.1, -s * 0.64, s * 0.2, s * 0.08, -0.1, 0, 6.3); ctx.fill();   // brown patch over the back
+    const u = a.head * a.head * (3 - 2 * a.head), hx = s * 0.46, hy = -s * (0.3 + 0.42 * u);
+    ctx.strokeStyle = col; ctx.lineWidth = s * 0.15; ctx.beginPath(); ctx.moveTo(s * 0.28, -s * 0.62); ctx.lineTo(hx - s * 0.04, hy); ctx.stroke();
+    ctx.fillStyle = white; ctx.beginPath(); ctx.ellipse(hx + s * 0.04, hy + s * 0.02, s * 0.13, s * 0.1, 1.0 - 0.8 * u, 0, 6.3); ctx.fill();   // white face
+    ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(hx - s * 0.06, hy - s * 0.05, s * 0.07, s * 0.03, -0.5, 0, 6.3); ctx.fill();   // ear
+    ctx.fillStyle = shade('#c99a8e', light); ctx.beginPath(); ctx.ellipse(hx + s * 0.12, hy + s * (0.09 - 0.05 * u), s * 0.045, s * 0.035, 0, 0, 6.3); ctx.fill();   // pink nose
+    const sw = Math.sin(t / 30 + a.tail) * s * 0.05;
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, s * 0.035);
+    ctx.beginPath(); ctx.moveTo(-s * 0.38, -s * 0.62); ctx.quadraticCurveTo(-s * 0.46, -s * 0.48, -s * 0.44 + sw, -s * 0.36); ctx.stroke();
+    ctx.restore();
+  }
   function draw(ctx, env, L, dt) {
     const p = lay(env, L), light = env.light, S = L.S, t = env.t;
     const dayKey = env.now.toDateString();
@@ -136,7 +162,9 @@
     const baleLeft = 1 - ((Math.floor(+env.now / 864e5) % 7) + (env.now.getHours() / 24)) / 7;   // a fresh bale every 7 days
     if (hay) drawFeeder(ctx, fx, fy, S, light, baleLeft);
     const nowMs = +env.now;
+    const cow = herd.find(a => a.kind === 'cow'), calf = herd.find(a => a.kind === 'calf');
     for (const a of herd) {
+      if (a.kind === 'calf') continue;
       if (nowMs > a.next) {                                                        // a slow wander now and then
         a.next = nowMs + rnd(40, 200) * 1000;
         a.to = preview ? a.x
@@ -151,10 +179,18 @@
       }
       a.head = a.headTo ? Math.min(1, a.head + dt / 3) : Math.max(0, a.head - dt / 4);
     }
+    if (cow && calf) {                                                             // the calf stays close by its mother, on the near side
+      const want = cow.x + calf.side * S * 0.42;
+      const step = 0.14 * dt * 60; if (Math.abs(want - calf.x) > step) { calf.dir = want > calf.x ? 1 : -1; calf.x += calf.dir * step; } else calf.dir = cow.dir;
+      calf.depth = Math.min(1, cow.depth + 0.16);
+      if (nowMs >= calf.headNext) { calf.headTo = calf.headTo ? 0 : 1; calf.headNext = nowMs + (calf.headTo ? rnd(10, 30) : rnd(4, 12)) * 1000; }   // a calf looks around more than it grazes
+      calf.head = calf.headTo ? Math.min(1, calf.head + dt / 2) : Math.max(0, calf.head - dt / 2.5);
+    }
     for (const a of [...herd].sort((m, n) => m.depth - n.depth)) {                 // farther ones first
       if (a.x < -S) continue;                                                      // out of sight down the pasture
       const y = p.back + (p.base - p.back) * a.depth, sc = 0.86 + 0.14 * a.depth;
-      drawBull(ctx, a, y, S * 0.46 * sc, light, t, hay && Math.abs(a.x - fx) < S * 0.75);
+      if (a.kind === 'calf') drawCalf(ctx, a, y, S * 0.27 * sc, light, t);
+      else drawBull(ctx, a, y, S * (a.kind === 'cow' ? 0.4 : 0.46) * sc, light, t, hay && Math.abs(a.x - fx) < S * 0.75);
     }
     wireLine(p.base, Math.max(-20, p.x0), p.x1);                                   // the front line
     // The right end, closing it in: a short run of wire from the back corner to the front corner.
