@@ -1,5 +1,7 @@
-// BULLS (Dec 2, 2026, V178): a pasture in front of the solar panels, its fence running off the left
-// edge of the picture the way the horses' paddock runs off the right. Two or three beef bulls have
+// BULLS (Dec 2, 2026, V178): a pasture in front of the solar panels, running off the left edge of the
+// picture the way the horses' paddock runs off the right. William: bulls are kept in with electric wire,
+// not a board fence, four strands, and fully closed in: a wire line between them and the panels, one
+// along the front and one across the right end; only the far left, out of sight, is left open. Two or three beef bulls have
 // the run of it: a black Angus, a red Hereford with the white face, sometimes a red one. Most of the
 // pasture is out of sight to the left, so who's in view is random, and they wander in and out
 // slowly, grazing with their heads down, now and then lifting a head to look around. Stocky and
@@ -25,7 +27,9 @@
   function lay(env, L) {
     const S = L.S, a = L.arr;
     const p = { x0: -S * 3.2, x1: a.x1 + a.pw * 0.6 };
-    p.base = a.base + env.H * 0.085; p.h = S * 0.2; p.view0 = -S * 0.6;
+    p.back = a.base + env.H * 0.012;           // the wire line between the bulls and the panels
+    p.base = a.base + env.H * 0.09;            // the front wire line
+    p.h = S * 0.24;                            // the wire's height (four strands)
     return p;
   }
   function pick(env, p) {
@@ -34,7 +38,7 @@
     for (let i = 0; i < n; i++) {
       const b = BREEDS[order[i]];
       const x = preview ? p.x1 * (0.82 - 0.36 * i) : p.x0 + (p.x1 - p.x0) * r();
-      list.push({ x, dir: r() < 0.5 ? 1 : -1, coat: b.coat, face: b.face, next: 0, head: 0, headTo: 0, headNext: 0, to: undefined, tail: r() * 6 });
+      list.push({ x, depth: preview ? [0.35, 0.75, 0.5][i] : 0.25 + 0.6 * r(), dir: r() < 0.5 ? 1 : -1, coat: b.coat, face: b.face, next: 0, head: 0, headTo: 0, headNext: 0, to: undefined, tail: r() * 6 });
     }
     return list;
   }
@@ -45,19 +49,22 @@
     ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineCap = 'round';
     // Legs: short and thick.
     ctx.lineWidth = s * 0.1;
-    for (const lx of [-0.36, -0.24, 0.24, 0.36]) { ctx.beginPath(); ctx.moveTo(lx * s, -s * 0.42); ctx.lineTo(lx * s, -s * 0.02); ctx.stroke(); }
+    for (const lx of [-0.36, -0.24, 0.24, 0.36]) { ctx.beginPath(); ctx.moveTo(lx * s, -s * 0.36); ctx.lineTo(lx * s, -s * 0.02); ctx.stroke(); }
     ctx.fillStyle = shade('#1a1512', light); for (const lx of [-0.36, -0.24, 0.24, 0.36]) ctx.fillRect(lx * s - s * 0.05, -s * 0.04, s * 0.1, s * 0.04);   // hooves
     ctx.fillStyle = col;
     // Barrel: deep and long.
-    ctx.beginPath(); ctx.ellipse(-s * 0.02, -s * 0.56, s * 0.5, s * 0.22, 0, 0, 6.3); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-s * 0.02, -s * 0.49, s * 0.52, s * 0.22, 0, 0, 6.3); ctx.fill();
     // The crest of muscle over the shoulders, the bull's mark.
-    ctx.beginPath(); ctx.ellipse(s * 0.26, -s * 0.66, s * 0.26, s * 0.2, -0.25, 0, 6.3); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(s * 0.26, -s * 0.58, s * 0.26, s * 0.19, -0.25, 0, 6.3); ctx.fill();
     // Head: grazing (down) most of the time, up now and then. a.head 0 down, 1 up, eased.
     const u = a.head * a.head * (3 - 2 * a.head);
-    const hx = s * 0.6, hy = -s * (0.14 + 0.5 * u);
-    ctx.lineWidth = s * 0.24; ctx.beginPath(); ctx.moveTo(s * 0.36, -s * 0.6); ctx.lineTo(hx - s * 0.04, hy - s * 0.04); ctx.stroke();   // short, thick neck
-    // Dewlap: the loose skin hanging under the throat.
-    ctx.beginPath(); ctx.moveTo(s * 0.34, -s * 0.48); ctx.quadraticCurveTo(s * 0.44, -s * 0.3 + s * 0.16 * (1 - u), hx - s * 0.06, hy + s * 0.06); ctx.lineTo(hx - s * 0.1, hy - s * 0.04); ctx.closePath(); ctx.fill();
+    const hx = s * 0.6, hy = -s * (0.13 + 0.42 * u);
+    ctx.lineWidth = s * 0.24; ctx.beginPath(); ctx.moveTo(s * 0.36, -s * 0.52); ctx.lineTo(hx - s * 0.04, hy - s * 0.04); ctx.stroke();   // short, thick neck
+    // Dewlap: the loose skin hanging under the throat (white on a Hereford, like the face and the brisket).
+    if (a.face) { ctx.fillStyle = shade(a.face, light); ctx.beginPath(); ctx.ellipse(s * 0.38, -s * 0.38, s * 0.1, s * 0.12, 0.3, 0, 6.3); ctx.fill(); }   // white brisket
+    ctx.beginPath(); ctx.moveTo(s * 0.34, -s * 0.42); ctx.quadraticCurveTo(s * 0.44, -s * 0.26 + s * 0.12 * (1 - u), hx - s * 0.06, hy + s * 0.06); ctx.lineTo(hx - s * 0.1, hy - s * 0.04); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = col;
+    if (a.face) { ctx.strokeStyle = shade(a.face, light); ctx.lineWidth = s * 0.07; ctx.beginPath(); ctx.moveTo(s * 0.42, -s * 0.6); ctx.lineTo(hx - s * 0.06, hy - s * 0.1); ctx.stroke(); }   // Hereford: white along the top of the neck
     // Broad head and muzzle.
     ctx.fillStyle = a.face ? shade(a.face, light) : col;
     ctx.beginPath(); ctx.ellipse(hx + s * 0.04, hy + s * 0.02, s * 0.15, s * 0.11, 1.0 - 0.8 * u, 0, 6.3); ctx.fill();
@@ -71,8 +78,8 @@
     // Tail: down from the tailhead, with a dark tuft, swishing a little.
     const sw = Math.sin(t / 40 + a.tail) * s * 0.04;
     ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, s * 0.035);
-    ctx.beginPath(); ctx.moveTo(-s * 0.5, -s * 0.66); ctx.quadraticCurveTo(-s * 0.58, -s * 0.48, -s * 0.55 + sw, -s * 0.26); ctx.stroke();
-    ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(-s * 0.55 + sw, -s * 0.22, s * 0.035, s * 0.06, 0, 0, 6.3); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-s * 0.52, -s * 0.58); ctx.quadraticCurveTo(-s * 0.6, -s * 0.42, -s * 0.57 + sw, -s * 0.22); ctx.stroke();
+    ctx.fillStyle = a.face ? shade(a.face, light) : dark; ctx.beginPath(); ctx.ellipse(-s * 0.57 + sw, -s * 0.18, s * 0.035, s * 0.06, 0, 0, 6.3); ctx.fill();   // the switch (white on a Hereford)
     ctx.restore();
   }
 
@@ -80,27 +87,52 @@
     const p = lay(env, L), light = env.light, S = L.S, t = env.t;
     const dayKey = env.now.toDateString();
     if (!herd || herdDay !== dayKey) { herd = pick(env, p); herdDay = dayKey; }
-    const rail = (yy) => { ctx.fillStyle = shade('#7a5a3e', light); ctx.fillRect(Math.max(-20, p.x0), yy, p.x1 - Math.max(-20, p.x0), Math.max(2, S * 0.035)); };
-    rail(p.base - p.h * 1.05);                                                     // back rail
+    // Electric wire: four strands on thin steel posts with white insulators, wooden posts at the corners.
+    const strands = [0.22, 0.45, 0.68, 0.9];
+    const wireLine = (y0, xa, xb) => {
+      const step = Math.max(S * 0.7, 36), posts = [];
+      for (let x = xb; x > xa - step; x -= step) posts.push(Math.max(xa, x));
+      ctx.strokeStyle = shade('#b9bec4', light, 0.35); ctx.lineWidth = Math.max(0.8, S * 0.008);
+      for (const f of strands) {                                                  // each strand sags a little between posts
+        ctx.beginPath();
+        for (let k = 0; k < posts.length; k++) { const x = posts[k], y = y0 - p.h * f;
+          if (!k) ctx.moveTo(x, y); else { const px = posts[k - 1]; ctx.quadraticCurveTo((x + px) / 2, y + S * 0.012, x, y); } }
+        ctx.stroke();
+      }
+      posts.forEach((x, k) => {
+        const corner = k === 0;
+        ctx.fillStyle = corner ? shade('#5e4430', light) : shade('#3c4440', light);
+        const pw = corner ? Math.max(3, S * 0.05) : Math.max(1.5, S * 0.018);
+        ctx.fillRect(x - pw / 2, y0 - p.h * 1.05, pw, p.h * 1.05);
+        ctx.fillStyle = shade('#ece8df', light, 0.3);                                 // insulators
+        for (const f of strands) ctx.fillRect(x - pw / 2 - 1, y0 - p.h * f - 1, pw + 2, Math.max(2, S * 0.014));
+      });
+    };
+    wireLine(p.back, Math.max(-20, p.x0), p.x1);                                   // behind the bulls, in front of the panels
     const nowMs = +env.now;
     for (const a of herd) {
       if (nowMs > a.next) {                                                        // a slow wander now and then
         a.next = nowMs + rnd(40, 200) * 1000;
-        a.to = preview ? Math.max(S * 0.6, Math.min(p.x1 - S * 0.6, a.x + rnd(-1, 1) * S)) : p.x0 + S * 0.5 + (p.x1 - p.x0 - S) * Math.random();
+        a.to = preview ? Math.max(S * 0.6, Math.min(p.x1 - S * 0.6, a.x + rnd(-1, 1) * S)) : p.x0 + S * 0.5 + (p.x1 - p.x0 - S * 1.2) * Math.random();
       }
       if (a.to !== undefined) { const step = 0.1 * dt * 60; if (Math.abs(a.to - a.x) > step) { a.dir = a.to > a.x ? 1 : -1; a.x += a.dir * step; } }
-      if (a.x < -S) continue;                                                      // out of sight down the pasture
       if (nowMs >= a.headNext) {                                                   // head down 30-120 s, up 5-15 s
         if (a.headTo === 0) { a.headTo = 1; a.headNext = nowMs + rnd(5, 15) * 1000 + 3000; }
         else { a.headTo = 0; a.headNext = nowMs + rnd(30, 120) * 1000 + 4000; }
       }
       a.head = a.headTo ? Math.min(1, a.head + dt / 3) : Math.max(0, a.head - dt / 4);
-      drawBull(ctx, a, p.base - p.h * 0.05, S * 0.46, light, t);
     }
-    rail(p.base - p.h * 1.08); rail(p.base - p.h * 0.7); rail(p.base - p.h * 0.32);   // front rails, three high
-    ctx.fillStyle = shade('#5e4430', light);
-    const step = Math.max(S * 0.55, 30);
-    for (let x = p.x1 - Math.max(3, S * 0.05); x > -40; x -= step) ctx.fillRect(x, p.base - p.h * 1.15, Math.max(3, S * 0.05), p.h * 1.15);
+    for (const a of [...herd].sort((m, n) => m.depth - n.depth)) {                 // farther ones first
+      if (a.x < -S) continue;                                                      // out of sight down the pasture
+      const y = p.back + (p.base - p.back) * a.depth, sc = 0.86 + 0.14 * a.depth;
+      drawBull(ctx, a, y, S * 0.46 * sc, light, t);
+    }
+    wireLine(p.base, Math.max(-20, p.x0), p.x1);                                   // the front line
+    // The right end, closing it in: a short run of wire from the back corner to the front corner.
+    ctx.strokeStyle = shade('#b9bec4', light, 0.35); ctx.lineWidth = Math.max(0.8, S * 0.008);
+    for (const f of strands) { ctx.beginPath(); ctx.moveTo(p.x1, p.back - p.h * f); ctx.lineTo(p.x1, p.base - p.h * f); ctx.stroke(); }
+    { const pw = Math.max(3, S * 0.05); ctx.fillStyle = shade('#5e4430', light);   // the front corner post again, over the end wires
+      ctx.fillRect(p.x1 - pw / 2, p.base - p.h * 1.05, pw, p.h * 1.05); }
   }
   window.Cattle = { draw, debug: () => (herd || []).map(a => ({ x: Math.round(a.x), coat: a.coat, head: +a.head.toFixed(2) })) };
 })();
