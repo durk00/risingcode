@@ -19,6 +19,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## A new station reading shows up on its own (V176)
+
+William had to close and reopen the app to see the airport's 2:40 reading. The weather station refreshed every half hour; now, once the reading on screen is 50 minutes old (the airport reports about once an hour, plus extra readings when the weather changes), or the screen has fallen back to NOAA's forecast, it looks again every 5 minutes, so a new reading appears within about 5 minutes of coming in.
 ## Home's sky catches up after sleep (V175)
 
 Home's weather refreshes every 20 minutes, but an iPad that's asleep or on another app pauses that timer, so the sky could stay stale. Now coming back to the app refreshes it right away if it's been more than 10 minutes. The cloud cover that decides Home's sky when the airport only reports "CLR" (V161) is always read for the current hour.
