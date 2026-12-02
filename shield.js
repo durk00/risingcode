@@ -207,7 +207,7 @@
       lookup('Google reviews', 'Customers’ own reviews and star average on Google Maps.', 'https://www.google.com/maps/search/?api=1&query=' + enc(n + (c ? ' ' + c : '')), 'Opens with your search filled in.') +
       lookup('Yelp reviews', 'Customers’ own reviews on Yelp.', 'https://www.yelp.com/search?find_desc=' + enc(n) + (c ? '&find_loc=' + enc(c) : ''), 'Opens with your search filled in.');
   }
-  const NOTE = '<p class="src">This page doesn’t read these sites, so it can’t tell you what they say. BBB and the review sites don’t offer a free way for a page like this to read them, and Pennsylvania’s registries only answer people using their own search pages.</p>';
+  const NOTE = '<p class="src">This page doesn’t read these sites, so it can’t tell you what they say. BBB and the review sites don’t offer a free way for a page like this to read them, and Pennsylvania’s contractor registry only answers people using its own search page.</p>';
   const BIZ_NOTE = '<p class="src">This page doesn’t read these sites, so it can’t tell you what they say. Each one opens on its own site with your search filled in. Put the town and state in too, like Centre Hall, PA, so you get the right one.</p>';
   function need(n, out) { if (n) return true; out.innerHTML = '<p class="help">Enter a name first.</p>'; return false; }
   $('homeForm').addEventListener('submit', (ev) => {
@@ -215,8 +215,10 @@
     const n = $('homeName').value.trim().slice(0, 80), c = $('homeCity').value.trim().slice(0, 60), out = $('homeOut');
     if (!need(n, out)) return;
     out.innerHTML = `<h2>CHECKS FOR “${esc(n)}”</h2>` +
-      lookup('PA Home Improvement Contractor registration', 'Whether a home-improvement contractor is registered with the Pennsylvania Attorney General.', 'https://hicsearch.attorneygeneral.gov/', 'Type the name on that page.') +
-      lookup('PA licensing (PALS)', 'For professions Pennsylvania licenses through its Department of State.', 'https://www.pals.pa.gov/', 'Search the name on that page.') +
+      // V171 (William): PALS removed. Pennsylvania doesn't license plumbers, electricians or general
+      // contractors statewide, so a contractor almost never shows up there, and an empty result looked
+      // like a red flag that isn't one. The Attorney General's registration is the check that matters.
+      lookup('PA Home Improvement Contractor registration', 'Pennsylvania law requires most home-improvement contractors (those doing $5,000 or more of work a year) to register with the state Attorney General. A contractor who should be registered and isn’t is a red flag. Their registration number, which starts with PA, belongs on their contract and ads.', 'https://hicsearch.attorneygeneral.gov/', 'Step 1: open the page. Step 2: type the contractor’s name or PA number in the search box. Step 3: check that the name and town match.') +
       common(n, c) +
       `<h2>FAIR PRICE</h2><div class="lookup"><b>${na('Not available here')}</b><span>There’s no public record of what local home repairs cost, so this page won’t show a price range.</span></div>` + NOTE;
   });

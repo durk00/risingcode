@@ -14,6 +14,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## Shield, contractors: the check that matters (V171)
+
+PALS (Pennsylvania's Department of State licensing) is gone from the contractor checks: Pennsylvania doesn't license plumbers, electricians or general contractors statewide, so a contractor almost never appears there, and the empty result read as a red flag that isn't one. The Attorney General's Home Improvement Contractor registration stays, now saying plainly why it matters (most contractors doing $5,000 or more of work a year must register; an unregistered one who should be is a red flag; the PA number belongs on the contract and ads) with step-by-step instructions for its search page. BBB, Google and Yelp follow, as in ANY BUSINESS.
 ## Shield, ANY BUSINESS: just the checks that answer (V170)
 
 William tried "brothers pizza": the PA business registry only opened its blank search page, and CFPB complaints (banks and lenders) were too much for everyday businesses. ANY BUSINESS now shows the three that open straight to the answer with the search filled in: Better Business Bureau, Google reviews (a map with the reviews) and Yelp reviews, with a note to include the town. The description no longer says "lender".
