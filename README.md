@@ -20,6 +20,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## A thumb latch on the door (V177)
+
+William: a round knob is the wrong era for a plank door with a cross beam (knobs came in the late 1800s). The door now has a black iron thumb latch, the way doors like it were really opened: a strap handle between two leaf-shaped plates, with the thumb lever showing above it.
 ## A new station reading shows up on its own (V176)
 
 William had to close and reopen the app to see the airport's 2:40 reading. The weather station refreshed every half hour; now, once the reading on screen is 50 minutes old (the airport reports about once an hour, plus extra readings when the weather changes), or the screen has fallen back to NOAA's forecast, it looks again every 5 minutes, so a new reading appears within about 5 minutes of coming in.
