@@ -131,7 +131,9 @@
       { name: name(2), words: 'Snow Showers Likely', hi: 31, lo: 19, pop: 70 },
     ];
   }
+  let wxAt = 0;   // V175: when Home's weather was last asked for
   async function loadWeather() {
+    wxAt = Date.now();
     if (previewWx) { setPreview(); return; }
     const at = LAT + ',' + LON, stale = () => at !== LAT + ',' + LON;   // V66: drop a reply for a place we've since left
     try {
@@ -1094,7 +1096,10 @@
     },
     start(context) { ctx = context; if (!this.started) { this.started = true;
       if (window.Place) Place.onChange(p => { if (p.lat === LAT && p.lon === LON) return; LAT = p.lat; LON = p.lon; days = []; wx = Object.assign({}, wx, { status: 'loading' }); loadWeather(); loadAlerts(); });
-      loadWeather(); setInterval(loadWeather, 20 * 60e3); /* every 20 minutes (V44), to keep up with what's falling */ loadAlerts(); setInterval(loadAlerts, 600e3); } },
+      loadWeather(); setInterval(loadWeather, 20 * 60e3); /* every 20 minutes (V44), to keep up with what's falling */
+      // V175: an iPad asleep or on another app pauses that timer. Coming back, Home's sky catches up at once
+      // if it's been more than 10 minutes, instead of showing the old sky until the next tick.
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - wxAt > 10 * 60e3) loadWeather(); }); loadAlerts(); setInterval(loadAlerts, 600e3); } },
     resize(w, h) { W = w; H = h; if (ctx) layout(); },
     draw() { if (!house) layout(); draw(); },
     debug: () => ({ deepest: Math.max(...depth), roof: Math.max(...roofDepth), cap: maxDepth(), flakes: flakes.length, drops: drops.length, cover, light, wx, days, panelOpen, alerts: showing().map(a => a.event), detail: !!detail, detailScroll, detailMax, closeBox, bannerBox, wind: windNow(), sway: Sway }),
