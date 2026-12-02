@@ -15,6 +15,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## Shield, contractors: before you hire (V172)
+
+"Fair price: not available" became BEFORE YOU HIRE, the common sense your brother would tell you: three written quotes for the same job; careful with one far below the rest; don't pay most of it up front; a written contract with price, dates and the PA registration number (and three business days to cancel a home-improvement contract in Pennsylvania); proof of insurance; check or card, never cash; wary of door-knockers and pressure to decide today; call past customers. Still no price shown, since there's no public record of what local jobs cost.
 ## Shield, contractors: the check that matters (V171)
 
 PALS (Pennsylvania's Department of State licensing) is gone from the contractor checks: Pennsylvania doesn't license plumbers, electricians or general contractors statewide, so a contractor almost never appears there, and the empty result read as a red flag that isn't one. The Attorney General's Home Improvement Contractor registration stays, now saying plainly why it matters (most contractors doing $5,000 or more of work a year must register; an unregistered one who should be is a red flag; the PA number belongs on the contract and ads) with step-by-step instructions for its search page. BBB, Google and Yelp follow, as in ANY BUSINESS.
