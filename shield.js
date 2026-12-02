@@ -208,6 +208,7 @@
       lookup('Yelp reviews', 'Customers’ own reviews on Yelp.', 'https://www.yelp.com/search?find_desc=' + enc(n) + (c ? '&find_loc=' + enc(c) : ''), 'Opens with your search filled in.');
   }
   const NOTE = '<p class="src">This page doesn’t read these sites, so it can’t tell you what they say. BBB and the review sites don’t offer a free way for a page like this to read them, and Pennsylvania’s registries only answer people using their own search pages.</p>';
+  const BIZ_NOTE = '<p class="src">This page doesn’t read these sites, so it can’t tell you what they say. Each one opens on its own site with your search filled in. Put the town and state in too, like Centre Hall, PA, so you get the right one.</p>';
   function need(n, out) { if (n) return true; out.innerHTML = '<p class="help">Enter a name first.</p>'; return false; }
   $('homeForm').addEventListener('submit', (ev) => {
     ev.preventDefault();
@@ -223,10 +224,9 @@
     ev.preventDefault();
     const n = $('bizName').value.trim().slice(0, 80), c = $('bizCity').value.trim().slice(0, 60), out = $('bizOut');
     if (!need(n, out)) return;
-    out.innerHTML = `<h2>CHECKS FOR “${esc(n)}”</h2>` +
-      lookup('PA business registry', 'Whether the business is registered in Pennsylvania, its status and when it was formed.', 'https://file.dos.pa.gov/search/business', 'Type the name on that page.') +
-      common(n, c) +
-      lookup('CFPB complaints', 'For banks, lenders, card companies and debt collectors: complaints filed with the federal Consumer Financial Protection Bureau.', 'https://www.consumerfinance.gov/data-research/consumer-complaints/search/?searchText=' + enc(n), 'Opens with your search filled in.') + NOTE;
+    // V170 (William): the PA business registry only opened its blank search page, and CFPB complaints
+    // were too much for a pizza shop. ANY BUSINESS is now the three that open straight to the answer.
+    out.innerHTML = `<h2>CHECKS FOR “${esc(n)}”</h2>` + common(n, c) + BIZ_NOTE;
   });
   // open the area from #car etc., else the last one used (after everything above is set up)
   let first = (location.hash || '').slice(1);

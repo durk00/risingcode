@@ -13,6 +13,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## Shield, ANY BUSINESS: just the checks that answer (V170)
+
+William tried "brothers pizza": the PA business registry only opened its blank search page, and CFPB complaints (banks and lenders) were too much for everyday businesses. ANY BUSINESS now shows the three that open straight to the answer with the search filled in: Better Business Bureau, Google reviews (a map with the reviews) and Yelp reviews, with a note to include the town. The description no longer says "lender".
 ## Emergencies: no mic loop offline (V169)
 
 On William's Chromebook with no internet, voice kept restarting the mic, flipping between "Starting the mic…" and "Listening…" without ever hearing anything: Chrome sends the voice to Google and couldn't reach it. Now a network failure stops the retries and shows the plain step-by-step message (use the What's Next and Go Back buttons), and voice starts again by itself when the internet comes back. Online, Chrome quietly restarts its listener every so often; the screen keeps saying "Listening…" through that instead of flashing "Starting the mic…".
