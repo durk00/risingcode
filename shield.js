@@ -207,10 +207,11 @@
       lookup('Google reviews', 'Customers’ own reviews and star average on Google Maps.', 'https://www.google.com/maps/search/?api=1&query=' + enc(n + (c ? ' ' + c : '')), 'Opens with your search filled in.') +
       lookup('Yelp reviews', 'Customers’ own reviews on Yelp.', 'https://www.yelp.com/search?find_desc=' + enc(n) + (c ? '&find_loc=' + enc(c) : ''), 'Opens with your search filled in.');
   }
-  const NOTE = '<p class="src">This page doesn’t read these sites, so it can’t tell you what they say. BBB and the review sites don’t offer a free way for a page like this to read them, and Pennsylvania’s contractor registry only answers people using its own search page.</p>';
+  // V173 (William: the old note was confusing, since the buttons DO open the real reviews): say what they do, plainly.
+  const NOTE = '<p class="src">Each button opens that site with your search already filled in, so you see the real reviews and records there. For the contractor registration, type the name on the page it opens.</p>';
   // V172: the hiring checklist's numbers, readable at a glance
   if (!document.getElementById('hire-css')) { const st = document.createElement('style'); st.id = 'hire-css'; st.textContent = '.lookup ol.hire { margin: 10px 0 2px; padding-left: 22px; } .lookup ol.hire li { margin: 0 0 8px; line-height: 1.45; }'; document.head.appendChild(st); }
-  const BIZ_NOTE = '<p class="src">This page doesn’t read these sites, so it can’t tell you what they say. Each one opens on its own site with your search filled in. Put the town and state in too, like Centre Hall, PA, so you get the right one.</p>';
+  const BIZ_NOTE = '<p class="src">Each button opens that site with your search already filled in, so you see the real reviews there. Put the town and state in too, like Centre Hall, PA, so you get the right one.</p>';
   function need(n, out) { if (n) return true; out.innerHTML = '<p class="help">Enter a name first.</p>'; return false; }
   $('homeForm').addEventListener('submit', (ev) => {
     ev.preventDefault();
