@@ -361,6 +361,10 @@
   function draw() {
     if (!data && status === 'loading' && !lastLoad) load();
     if (Date.now() - lastLoad > (failed ? 5 * 60e3 : 30 * 60e3)) load();   // V174: every half hour (was an hour); 5 minutes after a failed try
+    // V176 (William had to close and reopen to see the 2:40 reading): the airport reports about once an hour,
+    // plus extra readings when the weather changes. Once the reading on screen is 50 minutes old, or the screen
+    // is on NOAA's forecast because no fresh reading came, look again every 5 minutes so a new one shows soon.
+    else if (data && data.now && Date.now() - lastLoad > 5 * 60e3 && (!data.now.fromStation || Date.now() - data.now.when > 50 * 60e3)) load();
     ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
     const fs = Math.max(11, Math.min(18, Math.round(Math.min(W, H) / 46)));
     const m = Math.max(14, W * 0.025);
