@@ -11,6 +11,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## Emergencies: voice box shows the commands, not what it hears (V168)
+
+The voice box used to print what the microphone heard ("Listening · heard ..."), which put anyone talking in the room, or the TV, on the screen during an emergency. Respond on Base44 never showed that. Now it just says "Listening… say “What’s next?”, “Go back” or “Repeat”". The heard words are still kept for the debug readout, not shown.
 ## Emergencies: plain help when voice can't work (V166)
 
 Respond's voice commands use the browser's own speech recognition. In Chrome (the Chromebook) that sends the audio to Google's servers, so it needs the internet; on an iPhone or iPad Safari may do it on the device. When voice can't work (no internet, the microphone not allowed, no microphone), the voice box now says why in plain words and, step by step, what to do instead: the big What's Next and Go Back buttons, which always work. (V166 also said so up front whenever Chrome was offline; V167 took that out, because some Chrome versions recognize speech on the device and William's worked offline on Base44, so voice always tries and only a real failure is reported.) HOW IT WORKS has a new EMERGENCIES section, step by step, including that a Chromebook sends your voice to Google and that the buttons always work.
