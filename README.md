@@ -7,6 +7,10 @@ Outside In is a window. It shows what is really happening outside your house rig
 Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (`howto.js`, V89). The first-time guide points there too. The app's name is set at the top of `howto.js` and in `index.html` (the page title and the home-screen name).
 
 
+
+## Books on the radio set (V162)
+
+`books.js` adds a fourth button to the radio set, BOOKS, after RADIO, TV and SPORTS: free audiobooks from LibriVox, books old enough to be free, read aloud by volunteers and kept on the Internet Archive (the same place the TV's movies come from). No account, no ads. Five shelves (MYSTERY, ADVENTURE, CLASSICS, WESTERNS, SCRIPTURE) list the most-listened LibriVox recordings by authors on that shelf; tap a book and it plays chapter by chapter, with ◀◀ CH and CH ▶▶ to skip and a tap on the bar to jump within a chapter. It remembers the book, chapter and spot, so it picks up where you left off, and it keeps playing with the set tucked away or the screen dark (lock-screen controls work). Starting a book turns the radio and TV off; starting either of those pauses the book. On phones the set's top buttons are a little smaller now so RADIO, TV, SPORTS and BOOKS fit on one row.
 ## "Clear" that wasn't (V161)
 
 The airport's automatic weather station can only see clouds up to 12,000 feet. When it sees none that low it reports "CLR", which NOAA turns into "Clear", even under a solid deck of high cloud. On Dec 1 the weather station said CLEAR at dusk with NOAA's cloud cover at 71%, and Home showed a starry sky. Now a "clear" that comes only from that automatic CLR (no cloud layer reported, nothing falling) gives way to NOAA's cloud cover for this hour: 38% and up is Partly Cloudy, 63% Mostly Cloudy, 88% Cloudy. Both the weather station's words and icon and Home's sky follow it. A station that reports a real cloud layer, or a person's "sky clear", still decides as before.

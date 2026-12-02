@@ -348,7 +348,7 @@
   const cv = $('.dial canvas'), dialEl = $('.dial');
   // V85: the TV half (tv.js). Picking a movie quiets the radio.
   let mode = saved.mode === 'tv' && window.TV ? 'tv' : 'radio';
-  if (window.TV) TV.mount($('.tvbody'), { quietRadio: () => { if (on) powerOff(); }, lit: () => $('.pw').classList.add('on') });
+  if (window.TV) TV.mount($('.tvbody'), { quietRadio: () => { if (on) powerOff(); if (window.Books) Books.pause(); }, lit: () => $('.pw').classList.add('on') });
   else el.querySelector('.tab[data-mode="tv"]').style.display = 'none';
   function setMode(m) {
     mode = m === 'tv' && window.TV ? 'tv' : 'radio'; saved.mode = mode; save();
@@ -503,6 +503,7 @@
     if (playing === s.url) return showStation();
     stopStream(); playing = s.url; status = 'buffering';
     if (window.TV && TV.isOn()) TV.off();             // V107: never the TV and the radio at once
+    if (window.Books) Books.pause();                  // V162: nor a book
     player = pickPlayer(s.url);
     player.src = s.url; current = s; retries = 0; mediaInfo(s);
     const p = player.play(); if (p && p.catch) p.catch(() => { if (playing === s.url) { status = 'dead'; hiss(0.35); showStation(); } });
@@ -650,7 +651,7 @@
     if (mode === 'radio' && !list.length && !loading) pickBand(band.id);
   }
   function close() { el.classList.remove('show'); el.setAttribute('aria-hidden', 'true'); clearTimeout(settleTimer); if (!playing) hiss(0); }
-  window.Radio = { open, close, isOpen };
+  window.Radio = { open, close, isOpen, quiet: () => { if (on) powerOff(); } };   // V162: quiet() lets a book turn the radio off
 
   // V153: ?voldebug on the address puts a small readout in the top-left corner that says, twice a
   // second, which way the radio is playing and whether the knob really reaches it. Only for testing.

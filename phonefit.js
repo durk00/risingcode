@@ -8,9 +8,9 @@
   @media (max-width: 560px) {
     #radio .set { width: 96vw; padding: 10px 10px 12px; border-radius: 16px; }
     #radio .top { gap: 8px; margin-bottom: 8px; }
-    #radio .x, #radio .pw { width: 40px; height: 34px; font-size: 16px; }
+    #radio .x, #radio .pw { width: 34px; height: 32px; font-size: 15px; }   /* V162: a bit smaller, so RADIO, TV, SPORTS and BOOKS fit one row */
     #radio .x::after { bottom: 8px; width: 18px; height: 3px; margin-left: -9px; }
-    #radio .tab { height: 34px; padding: 0 12px; font-size: 14px; letter-spacing: 0.1em; }
+    #radio .tab { height: 32px; padding: 0 8px; font-size: 12px; letter-spacing: 0.06em; }
     #radio .lcd { padding: 6px 10px; min-height: 0; }
     #radio .lcd .name { font-size: 18px; }
     #radio .lcd .sub { font-size: 11px; margin-top: 2px; }
