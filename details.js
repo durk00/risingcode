@@ -27,7 +27,12 @@
   const DRY_RH = 50, DRY_POP = 20;               // the drying-hours rule
   const sample = /[?&]details-sample\b/.test(location.search);
   let ctx, W = 0, H = 0;
-  let data = null, status = 'loading', lastLoad = 0, layout = null;
+  let data = null, status = 'loading', lastLoad = 0, layout = null, failed = false;
+  // V174 (William: the iPad's weather station showed 85% cloud cover while the Chromebook, and the sky, said 56%):
+  // an iPad left on another screen, or asleep, could show an old forecast for hours. Now the forecast refreshes
+  // every half hour, retries 5 minutes after a failed try, and refreshes when the app comes back on screen
+  // if it's more than 15 minutes old.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && data && Date.now() - lastLoad > 15 * 60e3) lastLoad = 0; });
   if (window.Place) Place.onChange(p => { if (p.lat === LAT && p.lon === LON) return; LAT = p.lat; LON = p.lon; data = null; status = 'loading'; lastLoad = 0; });
 
   const cToF = (c) => c === null || c === undefined ? null : c * 9 / 5 + 32;
@@ -127,8 +132,8 @@
           staleFrom: newestAny };   // V74: the newest station reading, too old to show
       }
       if (at !== LAT + ',' + LON) return;
-      data = d; status = 'ok';
-    } catch (e) { status = data ? 'ok' : 'offline'; }
+      data = d; status = 'ok'; failed = false;
+    } catch (e) { status = data ? 'ok' : 'offline'; failed = true; }
   }
 
   // ---- drawing -------------------------------------------------------------
@@ -237,7 +242,8 @@
     // cloud, clouds, rain, snow, fog, or a moon at night. With no station words (forecast
     // fallback), it goes by this hour's cloud cover and rain chance.
     if (window.WinterScene && WinterScene.icon) {
-      const sky = data.sky ? data.sky[0] : null, pop = data.pop ? data.pop[0] : 0;
+      const hi0 = Math.max(0, Math.floor((Date.now() - data.t0) / 3600e3));   // V174: this hour, as above
+      const sky = data.sky ? data.sky[Math.min(hi0, data.sky.length - 1)] : null, pop = data.pop ? data.pop[Math.min(hi0, data.pop.length - 1)] : 0;
       const words = n.words || (pop >= 50 ? (n.temp !== null && n.temp <= 32 ? 'Snow' : 'Rain') : sky === null ? '' : sky >= 88 ? 'Cloudy' : sky >= 50 ? 'Partly Cloudy' : 'Clear');
       const nowT = new Date(), night = nowT < sunTime(true) || nowT > sunTime(false);
       if (words) amberIcon(words, night, Math.min(iconX, x + w1 - iconR * 1.2), y + row1 * 0.47, iconR);
@@ -285,7 +291,9 @@
     const todayLeft = 24 - new Date(data.t0).getHours();
     const popToday = Math.max(0, ...data.pop.slice(0, todayLeft).filter(v => v !== null));
     small(1, 'RAIN CHANCE TODAY', `${Math.round(popToday)}%`, 'NOAA FORECAST');
-    small(2, 'CLOUD COVER', fmt(data.sky ? data.sky[0] : null, '%'), 'THIS HOUR');
+    // V174: "this hour" is the hour it is now, not the hour the forecast was loaded (the iPad showed an older hour's 85%).
+    const hNow = Math.max(0, Math.min((data.sky || []).length - 1, Math.floor((Date.now() - data.t0) / 3600e3)));
+    small(2, 'CLOUD COVER', fmt(data.sky ? data.sky[hNow] : null, '%'), 'THIS HOUR');
     // Sun: sunrise and sunset on two lines so they fit.
     { const tx = x + 3 * (w4 + gap); tile(tx, y2, w4, row2, fs, 'SUNRISE · SUNSET');
       const px = Math.min(row2 * 0.24, fs * 1.6);
@@ -352,7 +360,7 @@
 
   function draw() {
     if (!data && status === 'loading' && !lastLoad) load();
-    if (Date.now() - lastLoad > 3600e3) load();
+    if (Date.now() - lastLoad > (failed ? 5 * 60e3 : 30 * 60e3)) load();   // V174: every half hour (was an hour); 5 minutes after a failed try
     ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
     const fs = Math.max(11, Math.min(18, Math.round(Math.min(W, H) / 46)));
     const m = Math.max(14, W * 0.025);

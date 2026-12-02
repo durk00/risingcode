@@ -17,6 +17,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## Weather station stays current (V174)
+
+On Dec 2 at 2 AM the iPad's weather station said 85% cloud cover while the Chromebook said 56% and stars were out. "This hour" was the hour the forecast had been loaded, not the hour it is now, and an iPad left on another screen or asleep could keep an old forecast for hours. Now "this hour" (cloud cover, and the icon's fallback) is always the current hour, the forecast refreshes every half hour (was an hour), a failed refresh is retried after 5 minutes, and coming back to the app refreshes it if it's more than 15 minutes old.
 ## Shield: a plain note under the checks (V173)
 
 The note under the checks said the page "doesn't read these sites" and can't say what they say, which confused William, since the buttons open the real reviews. It now says what they do: each button opens that site with your search already filled in, so you see the real reviews and records there (and, for contractors, type the name on the registration page).
