@@ -487,7 +487,7 @@
     const L = layout(env);
     if (preview && !person && !load.some(v => v > 0) && (env.fall === 'snow' || env.fall === 'mix')) load.fill(0.8);
     stepSnow(env, dt); stepPerson(env, L, dt); stepFallen(env, L, dt);
-    drawArray(ctx, env, L); drawWell(ctx, env, L); drawPaddock(ctx, env, L, dt);
+    drawArray(ctx, env, L); if (window.Cattle) Cattle.draw(ctx, env, L, dt); drawWell(ctx, env, L); drawPaddock(ctx, env, L, dt);   // V178: the bulls' pasture, in front of the panels (cattle.js)
   }
   function front(ctx, env) { const L = layout(env); drawHouseEnd(ctx, env); drawHuntExtras(ctx, env, L); if (person) drawPerson(ctx, env, L); }
   window.Homestead = { back, front, huntOpen, debug: () => ({ person: person && { task: person.task, state: person.state, x: Math.round(person.x), aim: !!person.aim, shot: !!person.shot, hit: !!person.hit, carrying: person.carryGoose || null }, fallen: fallen && { landed: fallen.landed, x: Math.round(fallen.x) }, hunt: { ...hunt }, snow: load.map(v => +v.toFixed(2)), critters: (critters || []).map(c => c.kind), horses: (critters || []).filter(c => c.kind === 'horse').map(c => Math.round(c.x)) }) };
