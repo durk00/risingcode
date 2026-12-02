@@ -22,6 +22,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## An attic window (V179)
+
+A small four-pane attic window centered in the gable, about halfway up, framed like the windows below. Dark glass, since nobody lives up there: a faint reflection by day, only its frame against the roof at night, so it never competes with the lamps.
 ## Bulls, a cow and her calf (V178)
 
 `cattle.js`: a pasture in front of the solar panels, running off the left edge of the picture the way the horses' paddock runs off the right. William: bulls are kept in with electric wire, not boards, so it's four strands on thin steel posts with white insulators (wooden corner posts), and it's closed in, with a wire line between the cattle and the panels, one along the front and one across the right end; only the far left, out of sight, is open. Two or three beef bulls a day (black Angus, white-faced Hereford, sometimes a red one): low and heavy, the crest of muscle over the shoulders, short horns, a dewlap, a tufted tail. A cow is in with them, a black baldy (black with a white face, no horns), and her calf, black with a white face, a brown patch and two white socks, which stays close to her and looks around more than it grazes. They graze the grass from late April through October; from November to mid-April a round bale sits in a steel ring feeder near the right end and they spend much of the day there, heads in the ring; the bale goes down over about a week and a fresh one replaces it. Preview with `?bulls`.
