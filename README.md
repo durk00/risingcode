@@ -16,6 +16,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## Shield: a plain note under the checks (V173)
+
+The note under the checks said the page "doesn't read these sites" and can't say what they say, which confused William, since the buttons open the real reviews. It now says what they do: each button opens that site with your search already filled in, so you see the real reviews and records there (and, for contractors, type the name on the registration page).
 ## Shield, contractors: before you hire (V172)
 
 "Fair price: not available" became BEFORE YOU HIRE, the common sense your brother would tell you: three written quotes for the same job; careful with one far below the rest; don't pay most of it up front; a written contract with price, dates and the PA registration number (and three business days to cancel a home-improvement contract in Pennsylvania); proof of insurance; check or card, never cash; wary of door-knockers and pressure to decide today; call past customers. Still no price shown, since there's no public record of what local jobs cost.
