@@ -77,9 +77,9 @@
     const wx = sinkX - 6, ww = sinkW + 12, wy = upTop + 10, wh = counterY - H * 0.09 - wy;
     ctx.fillStyle = mix('#0d1726', '#9cc3e6', day); ctx.fillRect(wx, wy, ww, wh);
     if (day < 0.3) { ctx.fillStyle = 'rgba(255,255,255,0.8)'; for (const [fx, fy] of [[0.2, 0.2], [0.7, 0.35], [0.45, 0.12], [0.85, 0.6], [0.3, 0.55]]) ctx.fillRect(wx + ww * fx, wy + wh * fy, 1.6, 1.6); }
-    ctx.strokeStyle = '#f7f3ea'; ctx.lineWidth = 6; ctx.strokeRect(wx, wy, ww, wh);
-    ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.moveTo(wx, wy + wh / 2); ctx.lineTo(wx + ww, wy + wh / 2); ctx.stroke();
-    ctx.fillStyle = '#d9cfbb'; ctx.fillRect(wx - 10, wy + wh, ww + 20, 8);           // sill
+    ctx.strokeStyle = '#7a5434'; ctx.lineWidth = 9; ctx.strokeRect(wx, wy, ww, wh);   // a wood window frame
+    ctx.strokeStyle = '#6a482c'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.moveTo(wx, wy + wh / 2); ctx.lineTo(wx + ww, wy + wh / 2); ctx.stroke();
+    ctx.fillStyle = '#8a6040'; ctx.fillRect(wx - 12, wy + wh, ww + 24, 9);           // wood sill
     // The sink cabinet and the big white apron-front sink.
     ctx.fillStyle = cab; ctx.fillRect(sinkX - 10, counterY, sinkW + 20, floorY - counterY);
     ctx.fillStyle = '#3d3328'; ctx.fillRect(sinkX - 10, floorY - H * 0.025, sinkW + 20, H * 0.025);
@@ -94,7 +94,7 @@
     ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(fx0 - 16, fy0 - 4); ctx.lineTo(fx0 - 16, fy0 - 14); ctx.moveTo(fx0 + 16, fy0 - 4); ctx.lineTo(fx0 + 16, fy0 - 14); ctx.stroke();
 
     // ---- Right side: counters, the big range with its hood, the refrigerator in the corner. ----
-    const frW = Math.min(Math.max(side * 0.42, 110), 170), frX = W - frW - 6;
+    const frW = Math.min(Math.max(side * 0.42, 110), 170), frX = W - frW * 0.55;   // the refrigerator runs off the right edge; you only see part of it
     const rgW = Math.min(Math.max(side * 0.5, 120), 190), rgX = frX - rgW - 14;
     run(W - side - W * 0.02, rgX - 6);
     // Refrigerator: tall white enamel, freezer on top, long handles.
@@ -117,7 +117,7 @@
     // Uppers between the counter run's uppers and the hood are drawn by run(); fill the gap over the range edges.
 
     // Dim it all, so the recipes in the middle stay easy to read (more at night, like a kitchen with the lights low).
-    ctx.fillStyle = `rgba(8,12,18,${0.62 + 0.12 * (1 - day)})`; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = `rgba(8,12,18,${0.38 + 0.12 * (1 - day)})`; ctx.fillRect(0, 0, W, H);   // V180: lighter, per William
     // And a darker band behind the recipes themselves.
     const cw = Math.min(W, 780), cx = (W - cw) / 2;
     const g = ctx.createLinearGradient(cx - 40, 0, cx + 40, 0); g.addColorStop(0, 'rgba(8,12,18,0)'); g.addColorStop(1, 'rgba(8,12,18,0.85)');
