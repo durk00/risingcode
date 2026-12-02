@@ -51,7 +51,7 @@
   #radio .booksbody .msg { padding: 10px 4px; font-size: 14px; color: #b98a46; letter-spacing: 0.06em; }
   @media (max-width: 560px) {
     #radio .booksbody .shelf button { flex: 1 0 28%; height: 32px; font-size: 12px; }
-    #radio .booksbody .ctrl button { height: 40px; font-size: 15px; }
+    #radio .booksbody .ctrl button { height: 40px; font-size: 13px; letter-spacing: 0; }
     #radio .booksbody .list button { font-size: 12px; padding: 7px 4px; }
     #radio .booksbody .lcd .name { font-size: 17px; }
   }`;
@@ -63,7 +63,7 @@
   const body = document.createElement('div'); body.className = 'booksbody';
   body.innerHTML = `<div class="shelf"></div>
     <div class="lcd"><div class="name">PICK A BOOK</div><div class="sub">&nbsp;</div><div class="prog"><i></i></div><div class="times"><span>0:00</span><span>0:00</span></div></div>
-    <div class="ctrl"><button type="button" data-bk="-1">◀◀ CH</button><button type="button" class="play" data-bplay="1">▶ PLAY</button><button type="button" data-bk="1">CH ▶▶</button></div>
+    <div class="ctrl"><button type="button" data-bk="-1">◀◀ CHAPTER</button><button type="button" class="play" data-bplay="1">▶ PLAY</button><button type="button" data-bk="1">CHAPTER ▶▶</button></div>
     <div class="list guide"></div>
     <div class="hint">FREE AUDIOBOOKS FROM LIBRIVOX, READ BY VOLUNTEERS · PICKS UP WHERE YOU LEFT OFF</div>`;
   set.appendChild(body);
@@ -166,13 +166,22 @@
     $('.prog i').style.width = len ? Math.min(100, t / len * 100) + '%' : '0';
     const ts = body.querySelectorAll('.times span'); ts[0].textContent = mmss(t); ts[1].textContent = mmss(len);
   }
+  // V163 (William: the reader said "Chapter 5" while the display said chapter 3): LibriVox files
+  // aren't one per chapter. Many books open with a preface or introduction file, and some files
+  // hold two chapters. So the display shows each file's own name from LibriVox ("Chapter 05: The
+  // Problem", "Preface"), which matches what the reader announces, plus which track of how many.
+  function partLabel(c, i) {
+    let t = String((c && c.title) || '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t || /^[\w-]+\.mp3$/i.test(t) || /^\d+$/.test(t)) return `Part ${i + 1}`;
+    return t.length > 48 ? t.slice(0, 46) + '…' : t;
+  }
   function draw() {
     body.querySelector('.shelf').innerHTML = SHELVES.map(s => `<button type="button" data-bshelf="${s.id}" class="${s === shelf ? 'on' : ''}">${s.name}</button>`).join('');
     const playing = !audio.paused && !!audio.src;
     if (book) {
       $('.name').textContent = book.title.toUpperCase();
       $('.sub').textContent = loadingBook ? `${book.author.toUpperCase()} · TUNING IN…`
-        : chapters.length ? `${book.author.toUpperCase()} · CHAPTER ${ch + 1} OF ${chapters.length}` : `${book.author.toUpperCase()} · NO SIGNAL · CAN’T REACH THE ARCHIVE`;
+        : chapters.length ? `${book.author.toUpperCase()} · ${partLabel(chapters[ch], ch).toUpperCase()} · TRACK ${ch + 1} OF ${chapters.length}` : `${book.author.toUpperCase()} · NO SIGNAL · CAN’T REACH THE ARCHIVE`;
     } else { $('.name').textContent = 'PICK A BOOK'; $('.sub').textContent = 'TAP A BOOK BELOW TO START IT'; }
     const pb = $('[data-bplay]'); pb.textContent = playing ? '❚❚ PAUSE' : '▶ PLAY'; pb.disabled = !book;
     body.querySelector('[data-bk="-1"]').disabled = !chapters.length || ch === 0;
