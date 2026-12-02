@@ -361,7 +361,7 @@
   function renderBands() {
     $('.bands').innerHTML = bands().map(b => `<button type="button" data-band="${b.id}" class="${b.id === band.id ? 'on' : ''}${b.wide ? ' wide' : ''}">${label(b)}</button>`).join('');
   }
-  function lcd(name, sub) { $('.lcd .name').textContent = name; $('.lcd .sub').innerHTML = sub || '&nbsp;'; }
+  function lcd(name, sub) { $('.lcd .name').textContent = name; $('.lcd .sub').textContent = sub || '\u00a0'; }   // V165: text, never HTML (station places come from a public, user-edited list)
   function showStation() {
     $('.pw').classList.toggle('on', mode === 'tv' ? TV.isOn() : on);
     if (loading) return lcd('TUNING ' + label(band) + '…', 'FINDING STATIONS');

@@ -139,7 +139,7 @@
     return CHANNELS.map(c => `<button type="button" data-ch="${c.id}" class="${c.id === ch.id ? 'on' : ''}${c.wide ? ' wide' : ''}">${c.id}</button>`).join('') +
       '';
   }
-  function title(name, sub) { $('.title .name').textContent = name; $('.title .sub').innerHTML = sub || '&nbsp;'; }
+  function title(name, sub) { $('.title .name').textContent = name; $('.title .sub').textContent = sub || '\u00a0'; }   // V165: text, never HTML (movie details come from the Archive's public uploads)
   function screenMsg(text) { clearInterval(staticTimer); scr().innerHTML = text ? `<div class="msg">${text}</div>` : ''; }
   function render() {
     root.querySelector('.bands').innerHTML = channelsHtml();
