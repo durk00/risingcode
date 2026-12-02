@@ -92,7 +92,7 @@
     <li><b>Step 3.</b> Read the short notice and tap <b>Yes — I Understand and Accept</b>.</li>
     <li><b>Step 4.</b> Tap <b>EMERGENCY</b> and pick what's happening, or tap <b>I'm not sure what's happening</b> and answer the questions.</li>
     <li><b>Step 5.</b> Follow the steps one at a time. Tap <b>What's Next ›</b> at the bottom for the next step, or <b>‹ Go Back</b> to go back. The speaker button reads each step out loud.</li>
-    <li><b>Talking to it (optional).</b> Tap the microphone button, then say <b>"What's next?"</b>, <b>"Go back"</b> or <b>"Repeat"</b> instead of tapping. On a Chromebook (Chrome), your voice is sent to Google to be understood, so talking only works with the internet on. On an iPhone or iPad it may work without the internet. If talking doesn't work, the screen says so and tells you what to do. <b>The buttons always work.</b></li>
+    <li><b>Talking to it (optional).</b> Tap the microphone button, then say <b>"What's next?"</b>, <b>"Go back"</b> or <b>"Repeat"</b> instead of tapping. Your browser turns your voice into words. On a Chromebook (Chrome) that is often done by Google's servers, which means your voice is sent to Google and talking needs the internet; some Chromebooks can do it on the device instead and keep working offline. On an iPhone or iPad it is often done on the device. Say the whole phrase: <b>"What's next?"</b> works; just "Next" is too short to be caught. If talking doesn't work, the screen says so and tells you what to do. <b>The buttons always work.</b></li>
   </ul>
 
   <h2>THE MENU</h2>
