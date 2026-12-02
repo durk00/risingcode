@@ -23,6 +23,13 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V180 (Dec 2, 2026): a kitchen around the Kitchen page
+
+The Kitchen page now sits in a drawn kitchen. On the left, a big farmhouse sink under a wood-framed window with a wood sill, with counters and cabinets filling the rest. On the right, a range with its hood, more counters, and the refrigerator in the top right corner running off the edge of the screen. The recipes stay in the middle on their dark backing so they read easily.
+
+The window shows the real sky: it follows the sun's height over the house (daylight blue around midday, dusk, then dark with stars at night), and the room is a little brighter by day. It redraws every 5 minutes while open and each time the page opens. The scene is its own file, kitchenscene.js.
+
 ## An attic window (V179)
 
 A small four-pane attic window centered in the gable, about halfway up, framed like the windows below. Dark glass, since nobody lives up there: a faint reflection by day, only its frame against the roof at night, so it never competes with the lamps.
