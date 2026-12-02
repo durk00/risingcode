@@ -568,6 +568,16 @@
     ctx.fillStyle = tone('#222c3a', '#7a5f4c'); ctx.fillRect(x, top, w, h);             // walls
     ctx.fillStyle = tone('#121822', '#3a3d45');                                          // roof
     ctx.beginPath(); ctx.moveTo(x - eave, top); ctx.lineTo(x + w / 2, peak); ctx.lineTo(x + w + eave, top); ctx.fill();
+    { // V179 (William): a small attic window centered in the gable, four panes like the ones below. Dark glass,
+      // since nobody lives up there; by day a faint reflection, at night only its frame against the roof.
+      const aw = w * 0.075, ah = aw * 1.05, ax = x + w / 2 - aw / 2, ay = top - (top - peak) * 0.5 - ah / 2;
+      ctx.fillStyle = tone('#1a222d', '#3e4652'); ctx.fillRect(ax, ay, aw, ah);                           // glass
+      if (light > 0.3) { ctx.save(); ctx.globalAlpha = 0.16 * light; ctx.fillStyle = '#dfe8f1';
+        ctx.beginPath(); ctx.moveTo(ax, ay + ah * 0.55); ctx.lineTo(ax + aw * 0.55, ay); ctx.lineTo(ax + aw * 0.8, ay); ctx.lineTo(ax, ay + ah * 0.9); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      ctx.strokeStyle = tone('#3a4554', '#d8d2c6'); ctx.lineWidth = Math.max(1.5, aw * 0.1);
+      ctx.strokeRect(ax, ay, aw, ah);
+      ctx.beginPath(); ctx.moveTo(ax + aw / 2, ay); ctx.lineTo(ax + aw / 2, ay + ah); ctx.moveTo(ax, ay + ah / 2); ctx.lineTo(ax + aw, ay + ah / 2); ctx.stroke();
+    }
     ctx.fillStyle = tone('#2b3646', '#6e4a3a'); ctx.fillRect(ch.x, ch.top, ch.w, roofY(ch.x + ch.w) - ch.top + 2);   // chimney
     ctx.fillStyle = tone('#3a4657', '#82604e'); ctx.fillRect(ch.x - 2, ch.top - 3, ch.w + 4, 4);
     // V111: an oil lamp in each window, each with its own flame. The flicker is an Easter egg:
