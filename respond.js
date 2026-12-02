@@ -200,7 +200,8 @@
   const allRecs = new Set();      // every listener ever started and not yet thrown away
   const streams = new Set();      // any getUserMedia stream that hasn't been stopped yet
   const RETRY = [400, 1000, 2000, 3500];
-  const V = { heard: '', err: '', done: {}, paused: false };   // what the voice box shows, and Respond.debug()
+  const V = { heard: '', err: '', done: {}, paused: false };
+  let lastLive = 0;   // V169: when the mic was last listening   // what the voice box shows, and Respond.debug()
   // iPhone dictation writes "What’s next" with a curly apostrophe; Chrome writes a straight one.
   const norm = (t) => String(t).toLowerCase().replace(/[\u2018\u2019\u02bc`\u00b4]/g, "'").replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim();
   function command(t) {
@@ -217,7 +218,7 @@
   // offline. The buttons and the steps on screen always work.
   function voiceTrouble(err) {
     const buttons = '\n1. Tap the big “What’s Next ›” button at the bottom for the next step.\n2. Tap “‹ Go Back” to go back a step.\nThe buttons always work, with or without the internet.';
-    if (err === 'network') return 'Voice isn’t working: on this device it needs the internet right now, and it can’t reach it. Use the buttons instead:' + buttons;
+    if (err === 'network') return 'Voice isn’t working: on this device it needs the internet, and there isn’t any right now. It will start listening again by itself when the internet is back. Until then, use the buttons:' + buttons;
     if (err === 'not-allowed' || err === 'service-not-allowed') return 'Voice is turned off: this app isn’t allowed to use the microphone. Use the buttons instead:' + buttons +
       (isIOS ? '\nTo turn voice on later: open this in Safari, tap the page menu beside the web address (it may show aA), tap Website Settings, set Microphone to Allow, then tap the mic here again.'
              : '\nTo turn voice on later: tap the small icon just left of the web address, tap Microphone (or Site settings, then Microphone), choose Allow, then tap the mic here again.');
@@ -231,7 +232,7 @@
       : talking ? 'Reading the step — listening starts when it’s done'
       : V.paused ? 'Paused — tap the screen to listen again'
       : recLive ? 'Listening… say “What’s next?”, “Go back” or “Repeat”'   // V168: no longer prints what it hears (anyone in the room, the TV); Respond on Base44 showed only the command
-      : rec ? 'Starting the mic…'
+      : rec ? (Date.now() - lastLive < 4000 ? 'Listening… say “What’s next?”, “Go back” or “Repeat”' : 'Starting the mic…')   // V169: Chrome restarts its listener every so often; don't flash "Starting" for that
       : 'Not listening — tap the screen to start';
   }
   // Throw a listener away for good: no handlers left that could restart it, then abort it.
@@ -258,7 +259,7 @@
     if (!want() || talking) return;
     // V167: no up-front "offline" block. Some Chrome versions recognize speech on the device and work
     // with no internet (William's did on Base44), so voice always tries; only a real failure says so.
-    if (V.err === 'not-allowed' || V.err === 'audio-capture') { voiceStatus(); return; }   // the mic was refused or isn't there: don't keep trying
+    if (V.err === 'not-allowed' || V.err === 'audio-capture' || (V.err === 'network' && navigator.onLine === false)) { voiceStatus(); return; }   // refused, no mic, or still offline: don't keep trying
     let r;
     try { r = new SR(); } catch (e) { V.err = 'could not start'; voiceStatus(); return; }
     rec = r; allRecs.add(r);
@@ -284,11 +285,16 @@
       if (r !== rec) return;
       const err = (e && e.error) || 'error';
       if (err === 'not-allowed' || err === 'service-not-allowed') { V.err = err; hardStop(); voiceStatus(); return; }
+      // V169 (William's Chromebook, offline): Chrome sent the voice to Google, couldn't reach it, and the set kept
+      // restarting the mic, flipping between "Starting the mic…" and "Listening…". Now it stops, says why, and
+      // tries again by itself the moment the internet comes back (or when the mic is tapped).
+      if (err === 'network') { V.err = err; hardStop(); voiceStatus(); return; }
       if (err !== 'no-speech' && err !== 'aborted') V.err = err;
       voiceStatus();
     };
     r.onend = () => {
       if (r !== rec) return;
+      if (recLive) lastLive = Date.now();
       const ranFor = recLive ? Date.now() - recAt : 0;
       recLive = false; allRecs.delete(r); rec = null;
       if (ranFor > 5000) retryN = 0;
@@ -302,9 +308,10 @@
     watchT = setTimeout(() => { if (rec === r && !recLive) { hardStop(); retry(); voiceStatus(); } }, 2500);
     voiceStatus();
   }
+  window.addEventListener('online', () => { if (V.err === 'network') { V.err = ''; retryN = 0; voiceStatus(); if (want() && !talking) startFresh(); } });
   function retry() {
     clearTimeout(retryT); retryT = 0;
-    if (!want() || talking || V.err === 'not-allowed' || V.err === 'service-not-allowed') return;
+    if (!want() || talking || V.err === 'not-allowed' || V.err === 'service-not-allowed' || V.err === 'network') return;
     if (retryN >= RETRY.length) { if (!V.err) V.err = 'no answer from the mic'; voiceStatus(); return; }
     retryT = setTimeout(startFresh, RETRY[retryN++]);
   }

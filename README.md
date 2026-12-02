@@ -12,6 +12,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## Emergencies: no mic loop offline (V169)
+
+On William's Chromebook with no internet, voice kept restarting the mic, flipping between "Starting the mic…" and "Listening…" without ever hearing anything: Chrome sends the voice to Google and couldn't reach it. Now a network failure stops the retries and shows the plain step-by-step message (use the What's Next and Go Back buttons), and voice starts again by itself when the internet comes back. Online, Chrome quietly restarts its listener every so often; the screen keeps saying "Listening…" through that instead of flashing "Starting the mic…".
 ## Emergencies: voice box shows the commands, not what it hears (V168)
 
 The voice box used to print what the microphone heard ("Listening · heard ..."), which put anyone talking in the room, or the TV, on the screen during an emergency. Respond on Base44 never showed that. Now it just says "Listening… say “What’s next?”, “Go back” or “Repeat”". The heard words are still kept for the debug readout, not shown.
