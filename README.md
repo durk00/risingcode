@@ -8,6 +8,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## New icon (V164)
+
+The home-screen icon is now a bold black X on cream, the four arms reading as arrows pointing in (outside in), with the radio's amber power button glowing in the middle. It reads by brightness alone at any size. It came from a Gen X logo William liked, with the "GEN" taken out. The icon files carry ?v=164 so phones and Chromebooks fetch the new one; an icon already on a home screen may need removing and adding again to change.
 ## Books on the radio set (V162)
 
 `books.js` adds a fourth button to the radio set, BOOKS, after RADIO, TV and SPORTS: free audiobooks from LibriVox, books old enough to be free, read aloud by volunteers and kept on the Internet Archive (the same place the TV's movies come from). No account, no ads. Five shelves (MYSTERY, ADVENTURE, CLASSICS, WESTERNS, SCRIPTURE) list the most-listened LibriVox recordings by authors on that shelf; tap a book and it plays chapter by chapter, with ◀◀ CHAPTER and CHAPTER ▶▶ to skip (since V163 the display shows each LibriVox file's own name, like "Chapter 05: The Problem" or "Preface", plus TRACK 3 OF 15, because the files don't line up one-to-one with chapters) and a tap on the bar to jump within a chapter. It remembers the book, chapter and spot, so it picks up where you left off, and it keeps playing with the set tucked away or the screen dark (lock-screen controls work). Starting a book turns the radio and TV off; starting either of those pauses the book. On phones the set's top buttons are a little smaller now so RADIO, TV, SPORTS and BOOKS fit on one row.
