@@ -24,6 +24,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V181 (Dec 3, 2026): no stars in the kitchen window
+
+The kitchen window at night is just dark now. From a lit kitchen you can't see stars out the window, so it no longer draws any.
 ## V180 (Dec 2, 2026): a kitchen around the Kitchen page
 
 The Kitchen page now sits in a drawn kitchen. On the left, a big farmhouse sink under a wood-framed window with a wood sill, with counters and cabinets filling the rest. On the right, a range with its hood, more counters, and the refrigerator in the top right corner running off the edge of the screen. The recipes stay in the middle on their dark backing so they read easily.
