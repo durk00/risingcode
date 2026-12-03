@@ -2,8 +2,8 @@
 // look like a kitchen. Behind the meal finder, a farmhouse kitchen fills the sides of the screen:
 // on the left a big apron sink under a window, with counters and cabinets filling that side; on the
 // right a big range (oven below, burners on top, a hood above), the refrigerator in the far right
-// corner, and counters between. The window shows the real sky: light by day, dark with a few stars
-// at night. It's drawn dim, so the recipes in the middle stay easy to read. Load after kitchen.js.
+// corner, and counters between. The window shows the real sky: light by day, dark (no stars:
+// you can't see them from a lit kitchen) at night. It's drawn dim, so the recipes in the middle stay easy to read. Load after kitchen.js.
 (() => {
   const host = document.getElementById('kitchen');
   if (!host) return;
@@ -76,7 +76,7 @@
     // The window over the sink, with the real sky.
     const wx = sinkX - 6, ww = sinkW + 12, wy = upTop + 10, wh = counterY - H * 0.09 - wy;
     ctx.fillStyle = mix('#0d1726', '#9cc3e6', day); ctx.fillRect(wx, wy, ww, wh);
-    if (day < 0.3) { ctx.fillStyle = 'rgba(255,255,255,0.8)'; for (const [fx, fy] of [[0.2, 0.2], [0.7, 0.35], [0.45, 0.12], [0.85, 0.6], [0.3, 0.55]]) ctx.fillRect(wx + ww * fx, wy + wh * fy, 1.6, 1.6); }
+    // V181: no stars. From a lit kitchen you don't see stars out the window, just the dark (William).
     ctx.strokeStyle = '#7a5434'; ctx.lineWidth = 9; ctx.strokeRect(wx, wy, ww, wh);   // a wood window frame
     ctx.strokeStyle = '#6a482c'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.moveTo(wx, wy + wh / 2); ctx.lineTo(wx + ww, wy + wh / 2); ctx.stroke();
     ctx.fillStyle = '#8a6040'; ctx.fillRect(wx - 12, wy + wh, ww + 24, 9);           // wood sill
