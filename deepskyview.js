@@ -109,7 +109,9 @@
       if (view !== me || !window.DeepSky || !DeepSky.altaz) return;
       const h = DeepSky.altaz(o);
       const where = h.alt > 0 ? `<b>${h.alt.toFixed(2)}°</b> up · bearing <b>${h.az.toFixed(2)}°</b> ${pts[Math.round(h.az / 22.5) % 16]}` : `below the horizon (${h.alt.toFixed(2)}°) · bearing ${h.az.toFixed(2)}° ${pts[Math.round(h.az / 22.5) % 16]}`;
-      co.innerHTML = `RA ${hms(o.ra)} · Dec ${dms(o.dec)}<br>NOW ${where}`;
+      // V190: both catalog (J2000) and today's (JNow) positions; GoTo mounts take one or the other.
+      const n = DeepSky.ofDate ? DeepSky.ofDate(o) : o;
+      co.innerHTML = `J2000 · RA ${hms(o.ra)} · Dec ${dms(o.dec)}<br>TODAY · RA ${hms(n.ra)} · Dec ${dms(n.dec)}<br>NOW ${where}`;
     };
     live(); clearInterval(tick); tick = setInterval(live, 1000);
 

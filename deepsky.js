@@ -72,12 +72,32 @@
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   // Altitude and azimuth (from north, clockwise) of a fixed object at time t.
+  // V190 (William: "we might as well make it correct"): two corrections the planetarium apps make.
+  //  1. PRECESSION. The catalog positions are for the year 2000; Earth's axis has drifted since,
+  //     about a third of a degree by 2026. Each position is carried to the date (IAU 1976 angles,
+  //     Meeus ch. 21) before the altitude is worked out.
+  //  2. REFRACTION. The air bends starlight up, most near the horizon (about half a degree there,
+  //     a hundredth of a degree at 60°). Altitudes are the apparent ones, what you see and what a
+  //     telescope points to (Saemundsson's formula, Meeus ch. 16, for ordinary air).
+  function ofDate(o, t) {
+    const T = (t / 864e5 - 10957.5) / 36525, s = D / 3600;
+    const zeta = (2306.2181 * T + 0.30188 * T * T + 0.017998 * T ** 3) * s;
+    const z = (2306.2181 * T + 1.09468 * T * T + 0.018203 * T ** 3) * s;
+    const th = (2004.3109 * T - 0.42665 * T * T - 0.041833 * T ** 3) * s;
+    const a0 = o.ra * 15 * D, d0 = o.dec * D;
+    const A = Math.cos(d0) * Math.sin(a0 + zeta);
+    const B = Math.cos(th) * Math.cos(d0) * Math.cos(a0 + zeta) - Math.sin(th) * Math.sin(d0);
+    const C = Math.sin(th) * Math.cos(d0) * Math.cos(a0 + zeta) + Math.cos(th) * Math.sin(d0);
+    return { ra: Math.atan2(A, B) + z, dec: Math.asin(Math.max(-1, Math.min(1, C))) };   // radians
+  }
+  const refraction = (h) => (h < -1.5 ? 0 : 1.02 / Math.tan((h + 10.3 / (h + 5.11)) * D) / 60);   // degrees, h = true altitude
   function horizon(o, t, lat, lon) {
     const d = t / 864e5 - 10957.5, lst = (280.46061837 + 360.98564736629 * d + lon) * D;
-    const H = lst - o.ra * 15 * D, dec = o.dec * D, phi = lat * D;
-    const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+    const p = ofDate(o, t);
+    const H = lst - p.ra, dec = p.dec, phi = lat * D;
+    const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H)) / D;
     const az = Math.atan2(-Math.cos(dec) * Math.sin(H), Math.sin(dec) * Math.cos(phi) - Math.cos(dec) * Math.cos(H) * Math.sin(phi));
-    return { alt: alt / D, az: ((az / D) + 360) % 360 };
+    return { alt: alt + refraction(alt), az: ((az / D) + 360) % 360 };
   }
   const sep = (a, b) => {   // angle between two alt/az points, degrees
     const c = Math.sin(a.alt * D) * Math.sin(b.alt * D) + Math.cos(a.alt * D) * Math.cos(b.alt * D) * Math.cos((a.az - b.az) * D);
@@ -348,6 +368,7 @@
   window.DeepSky = {
     onBack: null, plan, refresh: () => { if (el.classList.contains('show')) render(); },
     // V189: where a target is right now from this sky, for the picture's live coordinates (deepskyview.js).
+    ofDate(o, t = Date.now()) { const p = ofDate(o, t); return { ra: ((p.ra / D / 15) % 24 + 24) % 24, dec: p.dec / D }; },
     altaz(o, t = Date.now()) { const w = window.DeepSkyClouds ? DeepSkyClouds.spot() : { lat: 40.8473, lon: -77.6858 }; return horizon(o, t, w.lat, w.lon); },
     show(on) {
       el.classList.toggle('show', !!on); el.setAttribute('aria-hidden', on ? 'false' : 'true');
