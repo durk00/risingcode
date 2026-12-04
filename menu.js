@@ -166,11 +166,11 @@
     // V129: shown whenever the app isn't using where the iPad is, so anyone can say yes to location
     // (V128 hid it on Happy Valley; William wants it there to invite people to allow it).
     if ((m === 'here' && st === 'ok') || st === 'outside') return '';
-    if (m === 'here' && st === 'checking') return '<p class="help">Asking the iPad…</p>';
+    if (m === 'here' && st === 'checking') return '<p class="help">Asking the device…</p>';
     const no = askedHere && m === 'here' && st === 'denied';
-    return `<button class="opt allow" data-allowloc="1">ALLOW LOCATION<small>USE WHERE THIS iPAD IS FOR THE WEATHER, THE SKY AND THE RADIO</small></button>` +
-      (m === 'here' && st === 'unavailable' ? '<p class="help">The iPad didn’t answer, so it’s showing Happy Valley. In Safari, open the page menu beside the address bar (it may show <b>aA</b>), then Website Settings → Location → Allow, and tap ALLOW LOCATION again.</p>' : '') +
-      (no ? '<p class="help">The iPad still says no. Turn it on in Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using the App, then tap ALLOW LOCATION again.</p>' : '');
+    return `<button class="opt allow" data-allowloc="1">ALLOW LOCATION<small>USE WHERE THIS DEVICE IS FOR THE WEATHER, THE SKY AND THE RADIO</small></button>` +
+      (m === 'here' && st === 'unavailable' ? '<p class="help">The device didn’t answer, so it’s showing Happy Valley. On an iPhone or iPad, in Safari, open the page menu beside the address bar (it may show <b>aA</b>), then Website Settings → Location → Allow. In Chrome (a Chromebook or a computer), click the icon at the left end of the address bar and turn Location on. Then tap ALLOW LOCATION again.</p>' : '') +
+      (no ? '<p class="help">The device still says no. On an iPhone or iPad: Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using the App. In Chrome: click the icon at the left end of the address bar and turn Location on. Then tap ALLOW LOCATION again.</p>' : '');
   }
   if (window.Place) Place.onChange(() => { if (open) render(); });
   function render() {

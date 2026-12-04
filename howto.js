@@ -33,21 +33,21 @@
   <h2>GETTING AROUND</h2>
   <ul>
     <li><b>Swipe left or right</b> to move between the screens.</li>
-    <li><b>Swipe down</b> for the menu. Start the swipe a little below the top edge, since the very top belongs to the iPad.</li>
-    <li><b>Swipe up from the middle</b> for the radio and TV: a good, long swipe straight up. Not from the very bottom edge, which also belongs to the iPad. On the Kitchen and Deep Sky, swiping up scrolls the page instead, so use another screen.</li>
+    <li><b>Swipe down</b> for the menu. Start the swipe a little below the top edge, since the very top belongs to the device itself.</li>
+    <li><b>Swipe up from the middle</b> for the radio and TV: a good, long swipe straight up. Not from the very bottom edge, which also belongs to the device. On the Kitchen and Deep Sky, swiping up scrolls the page instead, so use another screen.</li>
     <li><b>Tap</b> does something different on each screen, explained below.</li>
   </ul>
 
   <h2>YOUR LOCATION</h2>
-  <p>The first time the app opens, the iPad asks <b>"Allow location?"</b> Say <b>Allow</b>. Everything real in this app depends on knowing where you are:</p>
+  <p>The first time the app opens, the device asks <b>"Allow location?"</b> Say <b>Allow</b>. Everything real in this app depends on knowing where you are:</p>
   <ul>
     <li>Your weather, and weather alerts for your area.</li>
     <li>Your sunrise and sunset, and where the sun and moon sit in your sky.</li>
     <li>Rain and snow on Home when it's really falling where you are.</li>
     <li>News and talk stations near you on the radio.</li>
   </ul>
-  <p>Your spot is rounded to about half a mile, stays on the iPad, and is only sent to NOAA, the government weather service, to get your weather. Nothing else gets it. It works anywhere in the US.</p>
-  <p>If you say no, the app still works, but it shows Happy Valley, PA instead of where you are. Missed it or changed your mind? Open the menu and tap <b>ALLOW LOCATION</b> under LOCATION. If the iPad still won't allow it, the menu tells you where to turn it on in the iPad's Settings.</p>
+  <p>Your spot is rounded to about half a mile, stays on your device, and is only sent to NOAA, the government weather service, to get your weather. Nothing else gets it. It works anywhere in the US.</p>
+  <p>If you say no, the app still works, but it shows Happy Valley, PA instead of where you are. Missed it or changed your mind? Open the menu and tap <b>ALLOW LOCATION</b> under LOCATION. If the device still won't allow it, the menu tells you where to turn it on in its settings.</p>
 
   <h2>THE SCREENS</h2>
   <p><b>Home.</b> Where the app opens. A house in the Pennsylvania woods under your real sky. The sun and moon rise on the left and set on the right at their real times, and the moon shows its real phase. Rain and snow fall when they are falling where you are, and snow piles up and melts. Deer come by at dawn and dusk, a bear in the warm months, geese and swans in their seasons, a jet now and then. In migration (fall and early spring) small flocks of Canada geese, snow geese and tundra swans pass over: right to left in the fall, heading south, and left to right in spring. They come most often at the peak of the season and taper off as it ends; after that, only a few local geese now and then. While a flock goes over you may hear a faint, far-off call; Menu → <b>OUTDOOR SOUNDS</b> turns that off. In goose season, only on the days and hours it's really open here (never Sundays), the farmer sometimes sees geese go over, comes out with his shotgun and waits in the yard; a few come in low and he takes a shot. Sometimes he misses and goes back in; when he gets one, he walks over, picks it up by the neck and carries it into the house. One a day. There's a farm that follows the real seasons: a garden out front that gets tilled, planted, grown and picked, and field corn behind the house that grows tall, dries in the fall and gets harvested in early December. And a homestead: solar panels that collect snow, a well, a paddock with horses, and in front of the panels a pasture closed in with electric wire, with bulls, a cow and her calf (on hay in a ring feeder in winter), and someone who lives there going about the chores. <b>Tap</b> for the three-day forecast; tap again to close it. A <b>red banner</b> across the top is a real weather alert, with a short chime when it first comes in (a tornado warning sounds the emergency alert tone instead). Tap it to read the whole alert; the page stays up until you tap its <b>✕</b>. The banner stays, even when you close and reopen the app, so you can read it later. With the radio or TV up, the alert shows across the top of it; tap it to go straight to the alert. If NOAA changes the wording, the banner says <b>UPDATED</b> until you open it again. It goes away when you swipe it sideways, or on its own when NOAA's alert ends.</p>
@@ -103,7 +103,7 @@
     <li><b>SOUND</b>: what plays when the Christmas radar catches Santa: a toot, Jingle Bells or icicles. Pick <b>SILENT</b> to turn the sound off.</li>
     <li><b>NIGHT CLOCK</b>: overnight, the screen turns into a big, dim clock with the date and the moon's phase. Pick the hours: <b>9 PM – 6 AM</b> (the usual), <b>10 PM – 6 AM</b> or <b>11 PM – 7 AM</b>, or pick <b>Off</b> to turn it off. While it's showing, tap the clock to use the app for 5 minutes.</li>
     <li><b>LOCATION</b>: whose weather to show, where this device is or Happy Valley, PA. See YOUR LOCATION above.</li>
-    <li><b>AROUND HAPPY VALLEY</b>: upcoming local events. It only shows when the app is set to Happy Valley or the iPad is nearby.</li>
+    <li><b>AROUND HAPPY VALLEY</b>: upcoming local events. It only shows when the app is set to Happy Valley or the device is nearby.</li>
     <li><b>MY CORNER</b>: one thing just for your household, like verses for the week, picked for the season of the Church year.</li>
   </ul>
   <p>Tap <b>✕</b> to close the menu, or scroll to the bottom and give it a good swipe up.</p>
@@ -112,7 +112,7 @@
   <ul>
     <li>To put it on your home screen: open it in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. It opens full screen from there.</li>
     <li>To keep the screen on: Settings, Display &amp; Brightness, Auto-Lock, Never.</li>
-    <li><b>Sound needs one touch.</b> The iPad won't let an app make any sound until you've touched the screen once since it opened. Any tap or swipe does it. After that the alert chime, the radio and the TV all work. An alert that came in before then chimes at your first touch. Check that the iPad's volume is up.</li>
+    <li><b>Sound needs one touch.</b> The device won't let an app make any sound until you've touched the screen once since it opened. Any tap or swipe does it. After that the alert chime, the radio and the TV all work. An alert that came in before then chimes at your first touch. Check that the device's volume is up.</li>
     <li>It needs the internet for the weather, the radio and the TV. Without it, the screens say so instead of guessing.</li>
     <li>You can come back to this page any time: Menu, then HOW THE APP WORKS at the top.</li>
   </ul>
