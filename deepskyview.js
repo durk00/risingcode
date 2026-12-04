@@ -15,6 +15,8 @@
 // THE EXIT. "✕ BACK TO THE SKY" at the top left, always there, and Escape on a keyboard. Swipes
 // on the picture don't change screens (index.html).
 //
+// V186 (William read the box's old label, SEESTAR S50 FRAME, as the photo's source): the box now
+// says SEESTAR'S VIEW and a line under the picture says the photo is from a survey telescope.
 // Under the picture: what it is, how big it looks in the sky, the Seestar S50's frame (1.3° by
 // 0.7°) as a dashed box when it fits, the survey's credit, and one line saying this is a long
 // exposure: through an eyepiece, most of these are faint and gray.
@@ -90,11 +92,12 @@
     const fw = SEESTAR.w / fov * side, fh = SEESTAR.h / fov * side;
     if (fw <= side * 0.98) {
       const f = document.createElement('div'); f.className = 'frame';
-      f.style.width = `${fw}px`; f.style.height = `${fh}px`; f.innerHTML = '<span>SEESTAR S50 FRAME</span>';
+      f.style.width = `${fw}px`; f.style.height = `${fh}px`; f.innerHTML = '<span>SEESTAR\'S VIEW</span>';
       stage.appendChild(f);
     }
     me.querySelector('.info').innerHTML =
       `<b>${o.id}${o.name.startsWith(o.id) ? '' : ` · ${o.name}`}</b><br>${TYPE[o.type] || ''} · ${sizeWords(o.size || 0)} · this picture is ${fov >= 1 ? fov.toFixed(1) + '°' : Math.round(fov * 60) + ' arcminutes'} wide` +
+      `${fw <= side * 0.98 ? '<small>Dashed box: how much of this a Seestar S50 fits in one frame. The photo itself is from a big survey telescope, not a Seestar.</small>' : ''}` +
       `<small>A long-exposure photo, like a camera on a good rig gets after stacking. Through an eyepiece most of these look faint and gray.<br>` +
       `Close-up: ${usedPS1 ? 'Pan-STARRS DR1' : 'Digitized Sky Survey (DSS2), STScI/AURA'} · via hips2fits, CDS Strasbourg</small>`;
 
