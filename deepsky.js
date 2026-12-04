@@ -149,6 +149,10 @@
   #deepsky .dome { flex: 0 0 auto; width: min(46vw, 480px); text-align: center; }
   #deepsky canvas { position: static; width: 100%; height: auto; min-height: 0; aspect-ratio: 1; display: block; background: transparent; }   /* the page's own canvas rule makes every canvas full-screen */
   #deepsky .key { color: #93a4b4; font-size: 12px; margin-top: 6px; }
+  #deepsky .legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin: 12px auto 0; max-width: 420px; text-align: left; }
+  #deepsky .legend div { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #cfe0ee; }
+  #deepsky .legend canvas { width: 30px; height: 30px; flex: 0 0 30px; aspect-ratio: auto; }
+  #deepsky .legend small { display: block; color: #93a4b4; font-size: 11px; }
   #deepsky .list { flex: 1; min-width: 0; }
   #deepsky h2 { font-size: 15px; letter-spacing: 0.1em; color: #ffb84a; margin: 0 0 8px; }
   #deepsky .obj { padding: 10px 12px; margin-bottom: 8px; border-radius: 10px; background: #0d141c; border: 2px solid #1c2833; }
@@ -164,11 +168,13 @@
   const el = document.createElement('div'); el.id = 'deepsky'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `<div class="wrap"><button type="button" class="back" aria-label="Back to the kitchen">← Back</button><h1>DEEP SKY</h1>
     <p class="sub" id="ds-sub"></p><div class="cols"><div class="dome"><canvas id="ds-c" aria-label="The sky right now"></canvas>
-    <div class="key" id="ds-when"></div><div class="key">LOOKING UP · OVERHEAD IN THE MIDDLE · N AT TOP, E ON THE LEFT<br>○ galaxy · □ nebula · ◇ remnant · ◎ planetary · ⁘ cluster · ● globular · faint = under 30° · named = tonight's best</div></div>
+    <div class="key" id="ds-when"></div><div class="key">LOOKING UP · OVERHEAD IN THE MIDDLE · N AT TOP, E ON THE LEFT</div>
+    <div class="legend" id="ds-legend" aria-label="What the shapes mean"></div></div>
     <div class="list" id="ds-list"></div></div></div>`;
   document.body.appendChild(el);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const cv = el.querySelector('#ds-c'), ctx = cv.getContext('2d');
+  const cv = el.querySelector('#ds-c');
+  let ctx = cv.getContext('2d');   // let: the legend borrows mark() with its own small canvas
 
   function mark(type, x, y, r) {
     ctx.beginPath();
@@ -180,7 +186,32 @@
     else { ctx.arc(x, y, r * 0.9, 0, 2 * Math.PI); ctx.fill(); }
   }
 
+  // V182 (William: "a legend ... what the squares are, what the circles are"): each entry is drawn
+  // with the same mark() as the chart, so the legend can never disagree with it.
+  const LEGEND = [
+    ['G', 'Galaxy', 'Andromeda, Whirlpool'], ['N', 'Nebula', 'Orion, Rosette'],
+    ['S', 'Supernova remnant', 'Crab, Veil'], ['P', 'Planetary nebula', 'Ring, Dumbbell'],
+    ['O', 'Star cluster', 'Pleiades, Double Cluster'], ['C', 'Globular cluster', 'Hercules'],
+    ['moon', 'The moon', 'with how much is lit'], ['faint', 'Faint shape', 'under 30° up, too low for now'],
+  ];
+  function drawLegend() {
+    const box = el.querySelector('#ds-legend'); if (box.childElementCount) return;
+    const dpr = window.devicePixelRatio || 1;
+    for (const [type, name, eg] of LEGEND) {
+      const row = document.createElement('div'), c = document.createElement('canvas');
+      c.width = c.height = 30 * dpr; row.appendChild(c);
+      const t = document.createElement('span'); t.innerHTML = `${esc(name)}<small>${esc(eg)}</small>`; row.appendChild(t);
+      box.appendChild(row);
+      const g = c.getContext('2d'), keep = ctx; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.strokeStyle = g.fillStyle = '#ffb84a'; g.lineWidth = 2;
+      if (type === 'moon') { g.fillStyle = 'rgba(232,238,244,0.85)'; g.beginPath(); g.arc(15, 15, 9, 0, 2 * Math.PI); g.fill(); continue; }
+      if (type === 'faint') g.globalAlpha = 0.35;
+      ctx = g; mark(type === 'faint' ? 'G' : type, 15, 15, 7); ctx = keep;
+    }
+  }
+
   function drawDome(p) {
+    drawLegend();
     const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 400;
     cv.width = W * dpr; cv.height = W * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const c = W / 2, R = W / 2 - 22;
