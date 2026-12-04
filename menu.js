@@ -83,6 +83,13 @@
   #menu .em .disc { flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
   #menu .em .disc svg { width: 30px; height: 30px; display: block; }
   #menu .em:active { background: #1e2a37; }
+  /* V192 (William: "I would just put 17 plus. Right above the emergencies button. Doesn't have to be that big"):
+     the app's rating, small, over EMERGENCIES. Old movies, newer radio and links out to YouTube, Tubi and Pluto TV
+     put it at 17+ the way the app stores rate unrestricted web access. */
+  /* the tag sits above the button without taking room in the row, so MENU, the button and the ✕ stay level */
+  #menu header.three { margin-top: 14px; }
+  #menu .emwrap { position: relative; display: flex; justify-content: center; }
+  #menu .rating { position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); white-space: nowrap; font: 800 10px ui-monospace, monospace; letter-spacing: 0.14em; color: #cfe0ee; border: 1px solid #93a4b4; border-radius: 4px; padding: 1px 6px; }
   @media (max-width: 380px) { #menu .em { font-size: 13px; letter-spacing: 0.06em; padding-right: 10px; gap: 7px; } #menu header.three { gap: 6px; } }
   /* V148: SHIELD at the bottom of the menu (William's spot, under My Corner).
      V150: styled like the other menu boxes (dark, thin border, same font and corners) instead of white. */
@@ -177,7 +184,7 @@
     const names = sound ? sound.names : [];
     const cur = sound ? sound.get() : -1;
     el.innerHTML = `<div class="wrap">
-      <header class="${window.Respond ? 'three' : ''}"><h1>MENU</h1>${window.Respond ? `<button class="em" data-emergency="1" aria-label="Emergencies: step-by-step emergency protocols"><span class="disc">${Respond.mark}</span><span>EMERGENCIES</span></button>` : ''}<button class="x" aria-label="Close menu">✕</button></header>
+      <header class="${window.Respond ? 'three' : ''}"><h1>MENU</h1>${window.Respond ? `<div class="emwrap"><span class="rating" title="Some old movies, newer radio and links out to YouTube, Tubi and Pluto TV are for adults">RATED 17+</span><button class="em" data-emergency="1" aria-label="Emergencies: step-by-step emergency protocols"><span class="disc">${Respond.mark}</span><span>EMERGENCIES</span></button></div>` : ''}<button class="x" aria-label="Close menu">✕</button></header>
       ${window.HowTo ? `<div class="opts"><button class="opt" data-howto="1">HOW THE APP WORKS<small>WHAT EVERYTHING DOES, IN PLAIN ENGLISH</small></button></div>` : ''}
       ${window.Saver ? `<h2>SCREENSAVER</h2>
       <p class="help">The screen one swipe right of Home: the Christmas display, code rain, the Earth or the portrait.</p>

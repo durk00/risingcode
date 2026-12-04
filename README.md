@@ -35,6 +35,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V192 (Dec 4, 2026): RATED 17+ over EMERGENCIES
+
+William: "I would just put 17 plus. Right above the emergencies button. Doesn't have to be that big." A small RATED 17+ tag sits centered over the EMERGENCIES button at the top of the menu. The app's own content is PG-13 at worst (old public-domain films, some old cartoons, uncensored lyrics on newer radio); the links out to YouTube, Tubi and Pluto TV count as unrestricted web access, which the app stores rate 17+.
 ## V191 (Dec 4, 2026): "device", not "iPad"
 
 William: "anywhere where it says iPad, like up in the menu and settings, I would just put device. Because it works on a Chromebook, it works on an iPad, and it works on an iPhone." The menu's location button and messages and How It Works now say "device". The two location-help messages give the iPhone/iPad steps and a Chrome step (Chromebook or computer). The radio's "ON AN IPHONE OR IPAD, USE THE SIDE VOLUME BUTTONS" stays as it is, since that one really is about Apple devices.
