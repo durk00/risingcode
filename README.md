@@ -32,6 +32,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V189 (Dec 4, 2026): live coordinates on the Deep Sky picture
+
+William: "if the coordinates change as the thing moves, that would be more than enough." The zoom view shows the target's RA and Dec (fixed, J2000, what a GoTo mount takes) and, ticking every second, its altitude and compass bearing from here right now, to a hundredth of a degree, so you can watch it move. Top right on an iPad, under the ✕ on a phone.
 ## V188 (Dec 4, 2026): no Seestar box on the pictures
 
 William: "I would take them out. There's no reason for that. We're not going off the Seestar with this." The dashed Seestar frame and its caption are gone from the zoom view; it's just the picture, its name and size, the long-exposure note and the credit. How It Works no longer mentions the Seestar.

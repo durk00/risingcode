@@ -46,11 +46,16 @@
   .ds-view .info { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); padding: 0 20px; text-align: center; color: #cfe0ee; font: 500 14px/1.45 ui-monospace, monospace; opacity: 0; transition: opacity 0.8s; }
   .ds-view .info b { color: #ffb84a; font-size: 17px; }
   .ds-view .info small { display: block; color: #93a4b4; font-size: 12px; }
+  .ds-view .coords { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(16px + env(safe-area-inset-top, 0px)); text-align: right; color: #cfe0ee; font: 600 13px/1.5 ui-monospace, monospace; opacity: 0; transition: opacity 0.8s; font-variant-numeric: tabular-nums; }
+  .ds-view .coords b { color: #ffb84a; }
+  @media (max-width: 600px) { .ds-view .coords { left: 16px; right: 16px; top: calc(74px + env(safe-area-inset-top, 0px)); text-align: center; font-size: 12px; } }
   .ds-view .wait { position: absolute; left: 0; right: 0; top: 46%; text-align: center; color: #93a4b4; font: 600 15px ui-monospace, monospace; }`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   let view = null, anims = [];
+  let tick = null;
   function close() {
+    clearInterval(tick); tick = null;
     if (!view) return;
     anims.forEach((a) => { try { a.cancel(); } catch (e) {} }); anims = [];
     view.remove(); view = null;
@@ -71,7 +76,7 @@
     view = document.createElement('div'); view.className = 'ds-view';
     view.innerHTML = `<button type="button" class="exit">✕ BACK TO THE SKY</button>
       <div class="stage" style="width:${side}px;height:${side}px"></div>
-      <div class="wait">Getting the picture of ${o.id}…</div><div class="info"></div>`;
+      <div class="wait">Getting the picture of ${o.id}…</div><div class="coords"></div><div class="info"></div>`;
     document.body.appendChild(view);
     const me = view;
     view.addEventListener('click', (e) => { e.stopPropagation(); if (e.target.closest('.exit')) close(); });
@@ -93,6 +98,21 @@
       `<small>A long-exposure photo, like a camera on a good rig gets after stacking. Through an eyepiece most of these look faint and gray.<br>` +
       `Close-up: ${usedPS1 ? 'Pan-STARRS DR1' : 'Digitized Sky Survey (DSS2), STScI/AURA'} · via hips2fits, CDS Strasbourg</small>`;
 
+    // V189 (William: "if the coordinates change as the thing moves, that would be more than enough"):
+    // where it sits in the sky (RA/Dec, fixed, the numbers a GoTo mount takes) and where it is from
+    // here right now (altitude and compass bearing), ticking every second as the sky turns.
+    const co = me.querySelector('.coords');
+    const hms = (h) => { const s = Math.round(h * 3600); return `${Math.floor(s / 3600)}h ${String(Math.floor(s / 60) % 60).padStart(2, '0')}m ${String(s % 60).padStart(2, '0')}s`; };
+    const dms = (d) => { const s = Math.round(Math.abs(d) * 3600); return `${d < 0 ? '−' : '+'}${Math.floor(s / 3600)}° ${String(Math.floor(s / 60) % 60).padStart(2, '0')}′ ${String(s % 60).padStart(2, '0')}″`; };
+    const pts = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+    const live = () => {
+      if (view !== me || !window.DeepSky || !DeepSky.altaz) return;
+      const h = DeepSky.altaz(o);
+      const where = h.alt > 0 ? `<b>${h.alt.toFixed(2)}°</b> up · bearing <b>${h.az.toFixed(2)}°</b> ${pts[Math.round(h.az / 22.5) % 16]}` : `below the horizon (${h.alt.toFixed(2)}°) · bearing ${h.az.toFixed(2)}° ${pts[Math.round(h.az / 22.5) % 16]}`;
+      co.innerHTML = `RA ${hms(o.ra)} · Dec ${dms(o.dec)}<br>NOW ${where}`;
+    };
+    live(); clearInterval(tick); tick = setInterval(live, 1000);
+
     // 1. Rise out of the tapped spot to the middle.
     const r = stage.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const from = `translate(${(x ?? cx) - cx}px, ${(y ?? cy) - cy}px) scale(0.06)`;
@@ -107,6 +127,7 @@
     anims.push(a3);
     await a3.finished.catch(() => {}); if (view !== me) return;
     me.querySelector('.info').style.opacity = '1';
+    me.querySelector('.coords').style.opacity = '1';
   }
 
   window.DeepSkyView = { open, close, isOpen: () => !!view };

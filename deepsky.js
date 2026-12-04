@@ -347,6 +347,8 @@
   window.addEventListener('resize', () => { if (el.classList.contains('show')) render(); });
   window.DeepSky = {
     onBack: null, plan, refresh: () => { if (el.classList.contains('show')) render(); },
+    // V189: where a target is right now from this sky, for the picture's live coordinates (deepskyview.js).
+    altaz(o, t = Date.now()) { const w = window.DeepSkyClouds ? DeepSkyClouds.spot() : { lat: 40.8473, lon: -77.6858 }; return horizon(o, t, w.lat, w.lon); },
     show(on) {
       el.classList.toggle('show', !!on); el.setAttribute('aria-hidden', on ? 'false' : 'true');
       clearInterval(timer); timer = null;
