@@ -30,6 +30,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V187 (Dec 4, 2026): Deep Sky pictures in a round view
+
+William: "they're square images ... round them a bit. So it almost like ... you're looking through a telescope." The zoom view is now a circle with a darkened rim like an eyepiece's field stop. The pictures, the zoom and the Seestar box are unchanged inside it.
 ## V186 (Dec 4, 2026): the Seestar box doesn't read as the photo's source
 
 William read the dashed box's label, SEESTAR S50 FRAME, as saying the photo came from a Seestar. The photos come from survey telescopes (DSS2, Pan-STARRS). The box now reads SEESTAR'S VIEW, and when it's shown, a line under the picture says it marks how much a Seestar S50 fits in one frame and that the photo itself is from a big survey telescope.
