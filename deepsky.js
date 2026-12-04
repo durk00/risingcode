@@ -22,6 +22,13 @@
   const MIN_ALT = 30, LOW_ALT = 20, DARK_SUN = -18, NEAR_ZENITH = 80, MOON_NEAR = 30, CARDS = 12;
   // [id, common name, type, RA hours, Dec degrees, magnitude]
   // types: G galaxy, N nebula, S supernova remnant, P planetary nebula, O open cluster, C globular cluster
+  // V184: how big each looks in the sky, in arcminutes (the long way), to frame its close-up picture.
+  const SIZE = { M31: 190, M33: 70, M74: 10, M77: 7, 'NGC 891': 13, 'NGC 253': 27, M81: 27, M82: 11, 'NGC 2403': 22, M51: 11,
+    M63: 13, M64: 10, M66: 40, M101: 29, M104: 9, M106: 19, M87: 8, 'NGC 4565': 16, 'NGC 7331': 11, M42: 85, M78: 8, 'IC 434': 60,
+    'NGC 2237': 80, 'NGC 2264': 60, 'NGC 1499': 145, 'IC 1805': 150, 'IC 1848': 120, 'NGC 281': 35, 'NGC 7635': 15, 'NGC 7380': 25,
+    'IC 1396': 170, 'NGC 7000': 120, 'IC 5070': 60, 'NGC 6888': 20, M8: 90, M20: 28, M16: 35, M17: 46, M1: 7, 'NGC 6960': 70,
+    'NGC 6992': 75, M27: 8, M57: 1.4, M76: 2.7, M97: 3.4, 'NGC 7293': 16, 'NGC 2392': 0.8, 'NGC 6543': 0.5, M45: 110, 'NGC 869': 60,
+    M44: 95, M35: 28, M37: 24, M52: 13, M11: 14, M13: 20, M92: 14, M3: 18, M5: 23, M15: 18, M2: 16, M22: 32 };
   const CAT = [
     ['M31', 'Andromeda Galaxy', 'G', 0.712, 41.27, 3.4], ['M33', 'Triangulum Galaxy', 'G', 1.565, 30.66, 5.7],
     ['M74', 'Phantom Galaxy', 'G', 1.612, 15.78, 9.4], ['M77', 'Cetus A', 'G', 2.712, -0.01, 8.9],
@@ -57,7 +64,7 @@
     ['M3', 'M3 Globular', 'C', 13.703, 28.38, 6.2], ['M5', 'M5 Globular', 'C', 15.310, 2.08, 5.6],
     ['M15', 'Pegasus Globular', 'C', 21.500, 12.17, 6.2], ['M2', 'M2 Globular', 'C', 21.558, -0.82, 6.5],
     ['M22', 'Sagittarius Globular', 'C', 18.607, -23.90, 5.1],
-  ].map(([id, name, type, ra, dec, mag]) => ({ id, name, type, ra, dec, mag }));
+  ].map(([id, name, type, ra, dec, mag]) => ({ id, name, type, ra, dec, mag, size: SIZE[id] || 15 }));
   const TYPE = { G: 'galaxy', N: 'nebula', S: 'supernova remnant', P: 'planetary nebula', O: 'star cluster', C: 'globular cluster' };
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -157,6 +164,8 @@
   #deepsky h2 { font-size: 15px; letter-spacing: 0.1em; color: #ffb84a; margin: 0 0 8px; }
   #deepsky .obj { padding: 10px 12px; margin-bottom: 8px; border-radius: 10px; background: #0d141c; border: 2px solid #1c2833; }
   #deepsky .obj.now { border-color: #e8eef4; }
+  #deepsky .obj { cursor: pointer; }
+  #deepsky .obj .look { float: right; color: #ffb84a; font-size: 12px; font-weight: 800; }
   #deepsky .obj b { font-size: 16px; }
   #deepsky .obj .tag { display: inline-block; margin-left: 8px; padding: 0 6px; border: 2px solid #e8eef4; border-radius: 6px; font-size: 11px; font-weight: 800; }
   #deepsky .obj .when { color: #cfe0ee; font-size: 14px; }
@@ -168,7 +177,7 @@
   const el = document.createElement('div'); el.id = 'deepsky'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `<div class="wrap"><button type="button" class="back" aria-label="Back to the kitchen">← Back</button><h1>DEEP SKY</h1>
     <p class="sub" id="ds-sub"></p><div class="cols"><div class="dome"><canvas id="ds-c" aria-label="The sky right now"></canvas>
-    <div class="key" id="ds-when"></div><div class="key">LOOKING UP · OVERHEAD IN THE MIDDLE · N AT TOP, E ON THE LEFT</div>
+    <div class="key" id="ds-when"></div><div class="key">LOOKING UP · OVERHEAD IN THE MIDDLE · N AT TOP, E ON THE LEFT · TAP A SHAPE TO LOOK</div>
     <div class="legend" id="ds-legend" aria-label="What the shapes mean"></div></div>
     <div class="list" id="ds-list"></div></div></div>`;
   document.body.appendChild(el);
@@ -234,7 +243,7 @@
       ctx.fillStyle = '#ffb84a'; ctx.font = '700 11px ui-monospace, monospace'; ctx.fillText(`MOON ${p.moon.lit}%`, x, y + 18);
     }
     const picks = new Set(p.tonight.slice(0, CARDS).map((o) => o.id));
-    const marks = [];
+    const marks = []; lastMarks = marks;
     for (const o of p.tonight) {
       const h = o.chart; if (h.alt <= 0) continue;
       const [x, y] = xy(h.alt, h.az), low = h.alt < MIN_ALT;
@@ -293,9 +302,9 @@
       // Clouds at the hour it's highest, or right now if that hour has already gone by.
       const tc = o.best.t < p.now ? p.now : o.best.t, cc = cloudAt(tc);
       if (cc !== null && cc >= 63) notes.push(`${C.words(cc)} forecast ${tc === p.now ? 'right now' : `at ${clock(tc)}`} (${Math.round(cc)}%)`);
-      return `<div class="obj${o.upNow ? ' now' : ''}">${o.name.startsWith(o.id) ? `<b>${esc(o.name)}</b>` : `<b>${esc(o.id)}</b> ${esc(o.name)}`}${o.upNow ? '<span class="tag">UP NOW</span>' : ''}
+      return `<div class="obj${o.upNow ? ' now' : ''}" data-id="${esc(o.id)}" role="button" tabindex="0">${o.name.startsWith(o.id) ? `<b>${esc(o.name)}</b>` : `<b>${esc(o.id)}</b> ${esc(o.name)}`}${o.upNow ? '<span class="tag">UP NOW</span>' : ''}
         <div class="when">${esc(TYPE[o.type])} · highest ${clock(o.best.t)}, ${o.best.alt >= NEAR_ZENITH ? 'nearly overhead' : `${Math.round(o.best.alt)}° up in the ${compass(o.best.az)}`}${o.upNow ? ` · now ${Math.round(o.now.alt)}° ${compass(o.now.az)}` : ''}</div>
-        ${notes.length ? `<div class="warn">${esc(notes.join(' · '))}</div>` : ''}</div>`;
+        ${notes.length ? `<div class="warn">${esc(notes.join(' · '))}</div>` : ''}<div class="look">TAP TO LOOK ›</div><div style="clear:both"></div></div>`;
     };
     // "M52 M52 Cluster" reads twice: a name that only repeats the id is dropped.
     const label = (o) => o.name.startsWith(o.id) ? o.name : `${o.id} ${o.name}`;
@@ -315,6 +324,21 @@
     drawDome(p);
   }
 
+  // V184: tap a card, or a shape on the chart, to zoom in on the real picture (deepskyview.js).
+  let lastMarks = [];
+  const byId = (id) => CAT.find((o) => o.id === id);
+  el.addEventListener('click', (e) => {
+    if (!window.DeepSkyView) return;
+    const card = e.target.closest('.obj[data-id]');
+    if (card) { const r = card.getBoundingClientRect(); DeepSkyView.open(byId(card.dataset.id), r.left + 40, r.top + r.height / 2); return; }
+    if (e.target === cv) {
+      const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      let best = null;
+      for (const m of lastMarks) { const d = Math.hypot(m.x - x, m.y - y); if (d < 22 && (!best || d < best.d)) best = { m, d }; }
+      if (best) DeepSkyView.open(byId(best.m.o.id), e.clientX, e.clientY);
+    }
+  });
+  el.addEventListener('keydown', (e) => { const card = e.target.closest && e.target.closest('.obj[data-id]'); if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); card.click(); } });
   let timer = null;
   el.addEventListener('click', (e) => { e.stopPropagation(); if (e.target.closest('.back') && window.DeepSky && DeepSky.onBack) DeepSky.onBack(); });
   window.addEventListener('resize', () => { if (el.classList.contains('show')) render(); });

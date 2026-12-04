@@ -27,6 +27,12 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V184 (Dec 4, 2026): tap a Deep Sky target to zoom in on the real thing
+
+William: "if you click on something, it zooms in, say to the Andromeda Galaxy or to a nebula ... it can zoom in kind of slow. But once you're in looking at an image, there would have to be an exit out."
+
+New deepskyview.js. Tap a card or a shape on the chart: a wide survey picture rises out of the tapped spot, settles in the middle, and slowly magnifies (about 4.5 seconds) until it covers exactly what the close-up covers, and the close-up fades in over it. Pictures are real, cut from the sky surveys by CDS Strasbourg's free hips2fits service: DSS2 color, and Pan-STARRS for small targets (falling back to DSS2). Under the picture: what it is, how big it looks in the sky, how wide the picture is, the Seestar S50's 1.3° × 0.7° frame as a dashed box when it fits, the credit, and a line that this is a long exposure (faint and gray through an eyepiece). "✕ BACK TO THE SKY" and Escape close it; swipes and arrow keys don't change screens while it's open. Each target now carries its size in arcminutes to frame its close-up.
 ## V183 (Dec 4, 2026): Deep Sky says YOUR SKY, not the town
 
 Deep Sky's header said "CENTRE HALL, PA", the town NOAA names for the iPad's location. William didn't want the town shown. A device using its own location now reads YOUR SKY (no town, no coordinates, in or outside the US). The Happy Valley setting, or no location, still reads HAPPY VALLEY, PA.
