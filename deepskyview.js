@@ -15,6 +15,7 @@
 // THE EXIT. "✕ BACK TO THE SKY" at the top left, always there, and Escape on a keyboard. Swipes
 // on the picture don't change screens (index.html).
 //
+// V187: the view is round, like looking into an eyepiece, with a darkened rim.
 // V186 (William read the box's old label, SEESTAR S50 FRAME, as the photo's source): the box now
 // says SEESTAR'S VIEW and a line under the picture says the photo is from a survey telescope.
 // Under the picture: what it is, how big it looks in the sky, the Seestar S50's frame (1.3° by
@@ -38,7 +39,10 @@
   const css = `
   .ds-view { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,0); transition: background 0.5s; overflow: hidden; }
   .ds-view.on { background: #000; }
-  .ds-view .stage { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); overflow: hidden; border-radius: 6px; }
+  .ds-view .stage { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); overflow: hidden; border-radius: 50%; }
+  /* V187 (William: "round them a bit ... like you're looking through a telescope"): a round view, the edge darkening like an eyepiece's field stop */
+  .ds-view .stage::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 3;
+    box-shadow: inset 0 0 0 2px rgba(147,164,180,0.35), inset 0 0 40px 18px rgba(0,0,0,0.85); }
   .ds-view .stage img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transform-origin: 50% 50%; opacity: 0; }
   .ds-view .stage .frame { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 2px dashed rgba(232,238,244,0.8); opacity: 0; transition: opacity 0.8s; pointer-events: none; }
   .ds-view .stage .frame span { position: absolute; left: 4px; top: 2px; font: 700 11px ui-monospace, monospace; color: #e8eef4; text-shadow: 0 0 3px #000; }
