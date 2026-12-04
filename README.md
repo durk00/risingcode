@@ -28,6 +28,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V185 (Dec 4, 2026): Deep Sky says when a target has set
+
+At 5 AM William noticed M31 was invisible: Andromeda was right on the north-northwest horizon (0°), but its card still read "highest 7:55 PM, nearly overhead". During the dark hours, a card for a target that isn't 30° up now adds "below the horizon now" or "low now" with how high and which way.
 ## V184 (Dec 4, 2026): tap a Deep Sky target to zoom in on the real thing
 
 William: "if you click on something, it zooms in, say to the Andromeda Galaxy or to a nebula ... it can zoom in kind of slow. But once you're in looking at an image, there would have to be an exit out."

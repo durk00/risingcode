@@ -9,6 +9,9 @@
 //   - TONIGHT: every catalog object that climbs at least 30° during those dark hours, best
 //     first, with when it's highest, how high, and which way to face. "UP NOW" when it's
 //     already 30° up and it's dark. A note when the moon is up and within 30° of it.
+//     V185 (William, 5 AM: "M31 is invisible right now"): late in the night, a target that's
+//     already set says "below the horizon now", or "low now" under 30°, so its card can't be
+//     read as something to aim at.
 //   - OUT OF SEASON: the ones that stay below 30° all night (they're up in daylight this time
 //     of year), with the month they're back in the evening sky; and those that never get
 //     high from this latitude at all.
@@ -303,7 +306,7 @@
       const tc = o.best.t < p.now ? p.now : o.best.t, cc = cloudAt(tc);
       if (cc !== null && cc >= 63) notes.push(`${C.words(cc)} forecast ${tc === p.now ? 'right now' : `at ${clock(tc)}`} (${Math.round(cc)}%)`);
       return `<div class="obj${o.upNow ? ' now' : ''}" data-id="${esc(o.id)}" role="button" tabindex="0">${o.name.startsWith(o.id) ? `<b>${esc(o.name)}</b>` : `<b>${esc(o.id)}</b> ${esc(o.name)}`}${o.upNow ? '<span class="tag">UP NOW</span>' : ''}
-        <div class="when">${esc(TYPE[o.type])} · highest ${clock(o.best.t)}, ${o.best.alt >= NEAR_ZENITH ? 'nearly overhead' : `${Math.round(o.best.alt)}° up in the ${compass(o.best.az)}`}${o.upNow ? ` · now ${Math.round(o.now.alt)}° ${compass(o.now.az)}` : ''}</div>
+        <div class="when">${esc(TYPE[o.type])} · highest ${clock(o.best.t)}, ${o.best.alt >= NEAR_ZENITH ? 'nearly overhead' : `${Math.round(o.best.alt)}° up in the ${compass(o.best.az)}`}${o.upNow ? ` · now ${Math.round(o.now.alt)}° ${compass(o.now.az)}` : p.win.darkNow ? (o.now.alt <= 0 ? ' · <b>below the horizon now</b>' : ` · <b>low now</b>, ${Math.round(o.now.alt)}° ${compass(o.now.az)}`) : ''}</div>
         ${notes.length ? `<div class="warn">${esc(notes.join(' · '))}</div>` : ''}<div class="look">TAP TO LOOK ›</div><div style="clear:both"></div></div>`;
     };
     // "M52 M52 Cluster" reads twice: a name that only repeats the id is dropped.
