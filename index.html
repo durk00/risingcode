@@ -59,48 +59,49 @@
 <body>
 <canvas id="rain" aria-label="Rising columns of glowing code in blue, green and white, with a red Christmas tree, a pulsing star, Santa's sleigh flying past now and then, and a thin radar line sweeping around"></canvas>
 <!-- The version shows in the hint for five seconds, so an old cached copy is easy to spot (Nov 23). -->
-<div id="hint">HOME · SWIPE RIGHT FOR THE SCREENSAVER · LEFT FOR WEATHER · DOWN FOR MENU · V183</div>
+<div id="hint">HOME · SWIPE RIGHT FOR THE SCREENSAVER · LEFT FOR WEATHER · DOWN FOR MENU · V184</div>
 
-<script src="place.js?v=183"></script>
-<script src="skypath.js?v=183"></script>
-<script src="wxnow.js?v=183"></script>
-<script src="wildlife.js?v=183"></script>
-<script src="birdcalls.js?v=183"></script>
-<script src="farm.js?v=183"></script>
-<script src="cattle.js?v=183"></script>
-<script src="homestead.js?v=183"></script>
-<script src="alertchime.js?v=183"></script>
-<script src="meteors.js?v=183"></script>
-<script src="winter.js?v=183"></script>
-<script src="details.js?v=183"></script>
-<script src="debris.js?v=183"></script>
-<script src="lights.js?v=183"></script>
-<script src="sat.js?v=183"></script>
-<script src="clouds.js?v=183"></script>
-<script src="earth.js?v=183"></script>
-<script src="face.js?v=183"></script>
-<script src="mealdb.js?v=183"></script>
-<script src="kitchen.js?v=183"></script>
-<script src="kitchenscene.js?v=183"></script>
-<script src="deepskyclouds.js?v=183"></script>
-<script src="deepsky.js?v=183"></script>
-<script src="gpage.js?v=183"></script>
-<script src="verses.js?v=183"></script>
-<script src="tv.js?v=183"></script>
-<script src="tvguide.js?v=183"></script>
-<script src="tubeglow.js?v=183"></script>
-<script src="radio.js?v=183"></script>
-<script src="scores.js?v=183"></script>
-<script src="books.js?v=183"></script>
-<script src="radiodim.js?v=183"></script>
-<script src="radioalert.js?v=183"></script>
-<script src="phonefit.js?v=183"></script>
-<script src="howto.js?v=183"></script>
-<script src="menu.js?v=183"></script>
-<script src="nightclock.js?v=183"></script>
-<script src="respond-data.js?v=183"></script>
-<script src="respond.js?v=183"></script>
-<script src="firstrun.js?v=183"></script>
+<script src="place.js?v=184"></script>
+<script src="skypath.js?v=184"></script>
+<script src="wxnow.js?v=184"></script>
+<script src="wildlife.js?v=184"></script>
+<script src="birdcalls.js?v=184"></script>
+<script src="farm.js?v=184"></script>
+<script src="cattle.js?v=184"></script>
+<script src="homestead.js?v=184"></script>
+<script src="alertchime.js?v=184"></script>
+<script src="meteors.js?v=184"></script>
+<script src="winter.js?v=184"></script>
+<script src="details.js?v=184"></script>
+<script src="debris.js?v=184"></script>
+<script src="lights.js?v=184"></script>
+<script src="sat.js?v=184"></script>
+<script src="clouds.js?v=184"></script>
+<script src="earth.js?v=184"></script>
+<script src="face.js?v=184"></script>
+<script src="mealdb.js?v=184"></script>
+<script src="kitchen.js?v=184"></script>
+<script src="kitchenscene.js?v=184"></script>
+<script src="deepskyclouds.js?v=184"></script>
+<script src="deepsky.js?v=184"></script>
+<script src="deepskyview.js?v=184"></script>
+<script src="gpage.js?v=184"></script>
+<script src="verses.js?v=184"></script>
+<script src="tv.js?v=184"></script>
+<script src="tvguide.js?v=184"></script>
+<script src="tubeglow.js?v=184"></script>
+<script src="radio.js?v=184"></script>
+<script src="scores.js?v=184"></script>
+<script src="books.js?v=184"></script>
+<script src="radiodim.js?v=184"></script>
+<script src="radioalert.js?v=184"></script>
+<script src="phonefit.js?v=184"></script>
+<script src="howto.js?v=184"></script>
+<script src="menu.js?v=184"></script>
+<script src="nightclock.js?v=184"></script>
+<script src="respond-data.js?v=184"></script>
+<script src="respond.js?v=184"></script>
+<script src="firstrun.js?v=184"></script>
 <script>
 (() => {
   const canvas = document.getElementById('rain');
@@ -759,7 +760,7 @@
   // nothing else: no menu, no radio, no change of screen. A short drag is still a tap (the ✕).
   let onDetail = false, detailMoved = false, detailLastY = 0, detailLastT = 0, detailV = 0;
   const detailUp = () => scene === 'winter' && window.WinterScene && WinterScene.detailOpen && WinterScene.detailOpen() && !(window.Menu && Menu.isOpen());
-  const swipeStart = (x, y, t) => { onDetail = detailUp(); detailMoved = false; detailLastY = y; detailLastT = Date.now(); detailV = 0; downX = inKitchenContent(t) && scene === 'kitchen' ? null : x; downY = y; lastX = x; lastY = y; scrolledStart = kitchenScrolled(); downFromTop = y < MENU_SWIPE_MIN_Y(); fromMiddle = y > window.innerHeight * 0.25 && y < window.innerHeight * 0.8 && x > window.innerWidth * 0.15 && x < window.innerWidth * 0.85; menuEndStart = !!(window.Menu && Menu.isOpen() && Menu.atBottom()); };
+  const swipeStart = (x, y, t) => { onDetail = detailUp(); detailMoved = false; detailLastY = y; detailLastT = Date.now(); detailV = 0; downX = (inKitchenContent(t) && scene === 'kitchen') || (window.DeepSkyView && DeepSkyView.isOpen()) ? null : x;   /* V184: no swipes while a Deep Sky picture is open */ downY = y; lastX = x; lastY = y; scrolledStart = kitchenScrolled(); downFromTop = y < MENU_SWIPE_MIN_Y(); fromMiddle = y > window.innerHeight * 0.25 && y < window.innerHeight * 0.8 && x > window.innerWidth * 0.15 && x < window.innerWidth * 0.85; menuEndStart = !!(window.Menu && Menu.isOpen() && Menu.atBottom()); };
   const swipeMove = (x, y) => {
     if (downX === null) return;
     lastX = x; lastY = y;
@@ -821,6 +822,7 @@
   // V143: on a Chromebook the mouse wheel or trackpad scrolls the alert's details page.
   document.addEventListener('wheel', (e) => { if (detailUp()) WinterScene.scrollDetail(e.deltaMode === 1 ? e.deltaY * 20 : e.deltaY, true, 0); }, { passive: true });
   document.addEventListener('keydown', (e) => {
+    if (window.DeepSkyView && DeepSkyView.isOpen()) return;   // V184: the picture has the keyboard (Escape closes it)
     if (detailUp() && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { WinterScene.scrollDetail(e.key === 'ArrowDown' ? 60 : -60, true, 0); return; }
     if (e.key === 'ArrowDown' && window.Menu) Menu.open();
     if (e.key === 'ArrowUp' && window.Radio && window.Menu && !Menu.isOpen()) { Radio.open(); return; }
