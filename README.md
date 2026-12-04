@@ -31,6 +31,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V188 (Dec 4, 2026): no Seestar box on the pictures
+
+William: "I would take them out. There's no reason for that. We're not going off the Seestar with this." The dashed Seestar frame and its caption are gone from the zoom view; it's just the picture, its name and size, the long-exposure note and the credit. How It Works no longer mentions the Seestar.
 ## V187 (Dec 4, 2026): Deep Sky pictures in a round view
 
 William: "they're square images ... round them a bit. So it almost like ... you're looking through a telescope." The zoom view is now a circle with a darkened rim like an eyepiece's field stop. The pictures, the zoom and the Seestar box are unchanged inside it.

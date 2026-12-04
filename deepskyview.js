@@ -16,15 +16,13 @@
 // on the picture don't change screens (index.html).
 //
 // V187: the view is round, like looking into an eyepiece, with a darkened rim.
-// V186 (William read the box's old label, SEESTAR S50 FRAME, as the photo's source): the box now
-// says SEESTAR'S VIEW and a line under the picture says the photo is from a survey telescope.
-// Under the picture: what it is, how big it looks in the sky, the Seestar S50's frame (1.3° by
-// 0.7°) as a dashed box when it fits, the survey's credit, and one line saying this is a long
-// exposure: through an eyepiece, most of these are faint and gray.
+// V188 (William: "take them out ... We're not going off the Seestar with this"): no Seestar frame
+// box on the picture any more; just the image.
+// Under the picture: what it is, how big it looks in the sky, the survey's credit, and one line
+// saying this is a long exposure: through an eyepiece, most of these are faint and gray.
 (() => {
   const SVC = 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits';
   const DSS = 'CDS/P/DSS2/color', PS1 = 'CDS/P/PanSTARRS/DR1/color-z-zg-g';
-  const SEESTAR = { w: 1.28, h: 0.72 };   // degrees: 250 mm lens on a 5.6 × 3.1 mm sensor
   const ZOOM_IN_MS = 1200, MAGNIFY_MS = 4500, FADE_MS = 1400;
   const TYPE = { G: 'galaxy', N: 'nebula', S: 'supernova remnant', P: 'planetary nebula', O: 'star cluster', C: 'globular cluster' };
 
@@ -44,8 +42,6 @@
   .ds-view .stage::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 3;
     box-shadow: inset 0 0 0 2px rgba(147,164,180,0.35), inset 0 0 40px 18px rgba(0,0,0,0.85); }
   .ds-view .stage img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transform-origin: 50% 50%; opacity: 0; }
-  .ds-view .stage .frame { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 2px dashed rgba(232,238,244,0.8); opacity: 0; transition: opacity 0.8s; pointer-events: none; }
-  .ds-view .stage .frame span { position: absolute; left: 4px; top: 2px; font: 700 11px ui-monospace, monospace; color: #e8eef4; text-shadow: 0 0 3px #000; }
   .ds-view .exit { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(16px + env(safe-area-inset-top, 0px)); z-index: 2; padding: 12px 18px; border-radius: 10px; border: 2px solid #ffb84a; background: #1e2a37; color: #ffb84a; font: 800 16px ui-monospace, monospace; cursor: pointer; }
   .ds-view .info { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); padding: 0 20px; text-align: center; color: #cfe0ee; font: 500 14px/1.45 ui-monospace, monospace; opacity: 0; transition: opacity 0.8s; }
   .ds-view .info b { color: #ffb84a; font-size: 17px; }
@@ -92,16 +88,8 @@
     const stage = me.querySelector('.stage');
     stage.appendChild(wImg); stage.appendChild(tImg);
 
-    // The Seestar's frame, drawn to the close picture's scale, when it fits inside it.
-    const fw = SEESTAR.w / fov * side, fh = SEESTAR.h / fov * side;
-    if (fw <= side * 0.98) {
-      const f = document.createElement('div'); f.className = 'frame';
-      f.style.width = `${fw}px`; f.style.height = `${fh}px`; f.innerHTML = '<span>SEESTAR\'S VIEW</span>';
-      stage.appendChild(f);
-    }
     me.querySelector('.info').innerHTML =
       `<b>${o.id}${o.name.startsWith(o.id) ? '' : ` · ${o.name}`}</b><br>${TYPE[o.type] || ''} · ${sizeWords(o.size || 0)} · this picture is ${fov >= 1 ? fov.toFixed(1) + '°' : Math.round(fov * 60) + ' arcminutes'} wide` +
-      `${fw <= side * 0.98 ? '<small>Dashed box: how much of this a Seestar S50 fits in one frame. The photo itself is from a big survey telescope, not a Seestar.</small>' : ''}` +
       `<small>A long-exposure photo, like a camera on a good rig gets after stacking. Through an eyepiece most of these look faint and gray.<br>` +
       `Close-up: ${usedPS1 ? 'Pan-STARRS DR1' : 'Digitized Sky Survey (DSS2), STScI/AURA'} · via hips2fits, CDS Strasbourg</small>`;
 
@@ -119,7 +107,6 @@
     anims.push(a3);
     await a3.finished.catch(() => {}); if (view !== me) return;
     me.querySelector('.info').style.opacity = '1';
-    const fr = me.querySelector('.frame'); if (fr) fr.style.opacity = '1';
   }
 
   window.DeepSkyView = { open, close, isOpen: () => !!view };
