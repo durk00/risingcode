@@ -14,7 +14,6 @@
 (() => {
   const HOME = { lat: 40.8473, lon: -77.6858 };
   let own = null, asking = false;
-  const deg = (v, pos, neg) => `${Math.abs(v).toFixed(1)}°${v >= 0 ? pos : neg}`;
 
   /** Where to work out the sky for: { lat, lon, label, us } */
   function spot() {
@@ -27,12 +26,15 @@
           asking = false; if (window.DeepSky && DeepSky.refresh) DeepSky.refresh();
         }, () => { asking = false; }, { timeout: 20000, maximumAge: 6 * 3600e3 });
       }
-      if (own) return { ...own, label: `YOUR SKY · ${deg(own.lat, 'N', 'S')}, ${deg(own.lon, 'E', 'W')}`, us: false };
+      if (own) return { ...own, label: 'YOUR SKY', us: false };
     }
     if (P) {
       const home = P.lat === HOME.lat && P.lon === HOME.lon;
       const why = { denied: ' (location not allowed)', outside: ' (finding your position…)', unavailable: ' (can’t tell where you are)' }[P.status()] || '';
-      return { lat: P.lat, lon: P.lon, label: home && P.mode() === 'here' ? `HAPPY VALLEY, PA${why}` : P.label(), us: true };
+      // V183 (William: "you don't want it to say Center Hall"): the device's own spot is shown as
+      // YOUR SKY, never by the town NOAA names for it, and never by coordinates. Only the Happy
+      // Valley setting, or no location, says Happy Valley.
+      return { lat: P.lat, lon: P.lon, label: home ? `HAPPY VALLEY, PA${P.mode() === 'here' ? why : ''}` : 'YOUR SKY', us: true };
     }
     return { ...HOME, label: 'HAPPY VALLEY, PA', us: true };
   }
