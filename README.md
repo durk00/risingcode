@@ -29,6 +29,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V186 (Dec 4, 2026): the Seestar box doesn't read as the photo's source
+
+William read the dashed box's label, SEESTAR S50 FRAME, as saying the photo came from a Seestar. The photos come from survey telescopes (DSS2, Pan-STARRS). The box now reads SEESTAR'S VIEW, and when it's shown, a line under the picture says it marks how much a Seestar S50 fits in one frame and that the photo itself is from a big survey telescope.
 ## V185 (Dec 4, 2026): Deep Sky says when a target has set
 
 At 5 AM William noticed M31 was invisible: Andromeda was right on the north-northwest horizon (0°), but its card still read "highest 7:55 PM, nearly overhead". During the dark hours, a card for a target that isn't 30° up now adds "below the horizon now" or "low now" with how high and which way.
