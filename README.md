@@ -34,6 +34,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V191 (Dec 4, 2026): "device", not "iPad"
+
+William: "anywhere where it says iPad, like up in the menu and settings, I would just put device. Because it works on a Chromebook, it works on an iPad, and it works on an iPhone." The menu's location button and messages and How It Works now say "device". The two location-help messages give the iPhone/iPad steps and a Chrome step (Chromebook or computer). The radio's "ON AN IPHONE OR IPAD, USE THE SIDE VOLUME BUTTONS" stays as it is, since that one really is about Apple devices.
 ## V190 (Dec 4, 2026): Deep Sky positions corrected for precession and refraction
 
 William: "we might as well make it correct." Positions are carried from the catalog's year 2000 to today (precession, IAU 1976 angles, about a third of a degree by 2026), and altitudes are the apparent ones, raised by the air's refraction (about half a degree at the horizon, Saemundsson's formula). Everything on the page uses them: the chart, the times highest, the 30° rule, UP NOW, and the picture's live coordinates. The picture shows both the J2000 and today's RA/Dec, since GoTo mounts take one or the other. The pictures are still fetched at the J2000 position, which is what the surveys use.
