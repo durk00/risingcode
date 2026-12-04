@@ -77,15 +77,21 @@
   const clock = (t) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
   // Tonight's dark window: from the next (or current) time the sun is 18° down, to when it comes back up past it.
+  // Far north in summer (Scotland in June) the sun never gets 18° down, so the window falls back to
+  // 12° (nautical twilight, still dark enough for a Seestar), and the page says it's twilight, not dark.
   function darkWindow(now, lat, lon) {
     const sunAlt = (t) => window.SkyPath.sun(t, lat, lon).alt;
     const step = 5 * 60e3;
-    let start = now;
-    if (sunAlt(now) > DARK_SUN) { for (let t = now; t < now + 24 * 3600e3; t += step) if (sunAlt(t) <= DARK_SUN) { start = t; break; } }
-    else { for (let t = now; t > now - 24 * 3600e3; t -= step) if (sunAlt(t) > DARK_SUN) { start = t + step; break; } }
-    let end = start + 12 * 3600e3;
-    for (let t = start; t < start + 24 * 3600e3; t += step) if (sunAlt(t) > DARK_SUN) { end = t; break; }
-    return { start, end, darkNow: sunAlt(now) <= DARK_SUN };
+    for (const lim of [DARK_SUN, -12]) {
+      let start = null;
+      if (sunAlt(now) <= lim) { start = now; for (let t = now; t > now - 24 * 3600e3; t -= step) if (sunAlt(t) > lim) { start = t + step; break; } }
+      else for (let t = now; t < now + 24 * 3600e3; t += step) if (sunAlt(t) <= lim) { start = t; break; }
+      if (start === null) continue;
+      let end = start + 12 * 3600e3;
+      for (let t = start; t < start + 24 * 3600e3; t += step) if (sunAlt(t) > lim) { end = t; break; }
+      return { start, end, darkNow: sunAlt(now) <= lim, twilight: lim !== DARK_SUN };
+    }
+    return { start: now, end: now, darkNow: false, none: true };   // midnight sun: no dark at all tonight
   }
   // The month an object is due south around 9 PM (back in the evening sky).
   function eveningMonth(ra) {
@@ -94,7 +100,9 @@
   }
 
   function plan(now = Date.now()) {
-    const lat = window.Place ? Place.lat : 40.8473, lon = window.Place ? Place.lon : -77.6858;
+    // Whose sky: the device's own position even outside the US (deepskyclouds.js).
+    const where = window.DeepSkyClouds ? DeepSkyClouds.spot() : { lat: 40.8473, lon: -77.6858, label: 'HAPPY VALLEY, PA', us: true };
+    const { lat, lon } = where;
     const win = darkWindow(now, lat, lon);
     const moonAt = (t) => window.SkyPath.moon(t, lat, lon), sunAt = (t) => window.SkyPath.sun(t, lat, lon);
     const mNow = moonAt(now), sNow = sunAt(now);
@@ -118,14 +126,14 @@
       const nowH = horizon(o, now, lat, lon);
       // Under 20° at its very best: too low from this latitude to bother. 20-30°: a summer-low target (the Lagoon), still seasonal.
       if (maxEver < LOW_ALT) { never.push({ ...o, maxEver }); continue; }
-      if (best.alt < MIN_ALT) { season.push({ ...o, back: eveningMonth(o.ra), low: maxEver < MIN_ALT ? Math.round(maxEver) : null }); continue; }
+      if (win.none || best.alt < MIN_ALT) { season.push({ ...o, back: eveningMonth(o.ra), low: maxEver < MIN_ALT ? Math.round(maxEver) : null }); continue; }
       const m = moonAt(best.t);
       const moonClose = m.alt > 0 && sep(m, best) < MOON_NEAR && lit > 25;
       tonight.push({ ...o, best, now: nowH, chart: horizon(o, chartT, lat, lon), upNow: win.darkNow && nowH.alt >= MIN_ALT, moonClose, overhead: best.alt > NEAR_ZENITH });
     }
     // Up now first, then by how high it gets, brighter breaking ties.
     tonight.sort((a, b) => (b.upNow - a.upNow) || (b.best.alt - a.best.alt) || (a.mag - b.mag));
-    return { lat, lon, now, win, chartT, moonChart: mChart, moon: { ...mNow, lit, set: moonSet, rise: moonRise }, tonight, season, never };
+    return { lat, lon, where, now, win, chartT, moonChart: mChart, moon: { ...mNow, lit, set: moonSet, rise: moonRise }, tonight, season, never };
   }
 
   const css = `
@@ -209,14 +217,22 @@
   function render(now = Date.now()) {
     if (!window.SkyPath) return;
     const p = plan(now);
-    const placeName = window.Place ? Place.label() : 'HAPPY VALLEY';
+    const placeName = p.where.label;
+    // Tonight's clouds, by the hour; arrives a moment later and redraws the page.
+    const C = window.DeepSkyClouds, hours = C ? C.clouds(p.where, () => { if (el.classList.contains('show')) render(); }) : null;
+    const cloudAt = (t) => (C ? C.at(hours, t) : null);
     const moonTxt = p.moon.alt > 0
       ? `Moon ${p.moon.lit}% lit, up now${p.moon.set ? `, sets ${clock(p.moon.set)}` : ''}`
       : `Moon ${p.moon.lit}% lit${p.moon.rise ? `, rises ${clock(p.moon.rise)}` : ', down tonight'}`;
-    el.querySelector('#ds-sub').textContent = `${placeName} · ${p.win.darkNow ? 'Dark now, until' : `Dark from ${clock(p.win.start)} to`} ${clock(p.win.end)} · ${moonTxt}`;
+    const dark = p.win.none ? 'No dark sky tonight: the sun stays too close below the horizon' : `${p.win.twilight ? 'Twilight only, no full dark' : p.win.darkNow ? 'Dark now' : 'Dark'}${p.win.darkNow ? ', until' : ` from ${clock(p.win.start)} to`} ${clock(p.win.end)}`;
+    const cl = C && !p.win.none ? C.summary(hours, p.win.start, p.win.end, clock) : null;
+    el.querySelector('#ds-sub').innerHTML = `${esc(placeName)} · ${esc(dark)} · ${esc(moonTxt)}${cl ? `<br>${esc(cl)}` : ''}`;
     const card = (o) => {
       const notes = [];
       if (o.moonClose) notes.push('close to the moon tonight: washed out');
+      // Clouds at the hour it's highest, or right now if that hour has already gone by.
+      const tc = o.best.t < p.now ? p.now : o.best.t, cc = cloudAt(tc);
+      if (cc !== null && cc >= 63) notes.push(`${C.words(cc)} forecast ${tc === p.now ? 'right now' : `at ${clock(tc)}`} (${Math.round(cc)}%)`);
       return `<div class="obj${o.upNow ? ' now' : ''}">${o.name.startsWith(o.id) ? `<b>${esc(o.name)}</b>` : `<b>${esc(o.id)}</b> ${esc(o.name)}`}${o.upNow ? '<span class="tag">UP NOW</span>' : ''}
         <div class="when">${esc(TYPE[o.type])} · highest ${clock(o.best.t)}, ${o.best.alt >= NEAR_ZENITH ? 'nearly overhead' : `${Math.round(o.best.alt)}° up in the ${compass(o.best.az)}`}${o.upNow ? ` · now ${Math.round(o.now.alt)}° ${compass(o.now.az)}` : ''}</div>
         ${notes.length ? `<div class="warn">${esc(notes.join(' · '))}</div>` : ''}</div>`;
@@ -229,12 +245,12 @@
     for (const o of p.season.filter((o) => !o.low)) (byMonth[o.back] = byMonth[o.back] || []).push(o);
     const order = MONTHS.map((m, i) => MONTHS[(new Date(now).getMonth() + i) % 12]).filter((m) => byMonth[m]);
     el.querySelector('#ds-list').innerHTML =
-      `<h2>TONIGHT'S BEST · ${p.tonight.length} GET ${MIN_ALT}° UP IN THE DARK</h2>${p.tonight.slice(0, CARDS).map(card).join('')}
+      `<h2>${p.win.none ? 'NO DARK HOURS TONIGHT · THE SUN NEVER GETS FAR ENOUGH DOWN' : `TONIGHT'S BEST · ${p.tonight.length} GET ${MIN_ALT}° UP IN THE DARK`}</h2>${p.tonight.slice(0, CARDS).map(card).join('')}
        ${p.tonight.length > CARDS ? `<div class="off" style="margin-bottom:8px"><b>Also up tonight:</b> ${p.tonight.slice(CARDS).map((o) => esc(`${label(o)} (best ${clock(o.best.t)})`)).join(' · ')}</div>` : ''}
        <h2 style="margin-top:18px">OUT OF SEASON · UP IN DAYLIGHT THIS TIME OF YEAR</h2>
        <div class="off">${order.map((m) => `<b>Back in the evening sky around ${m}:</b> ${byMonth[m].map((o) => esc(label(o))).join(' · ')}`).join('<br>')}
        ${low.length ? `<br><b>Always low from here, under ${MIN_ALT}°:</b> ${low.map((o) => esc(`${label(o)}, about ${o.low}° at best, in ${o.back}`)).join(' · ')}` : ''}
-       ${p.never.length ? `<br><b>Too far south to see well from here:</b> ${p.never.map((o) => esc(label(o))).join(' · ')}` : ''}</div>`;
+       ${p.never.length ? `<br><b>Never gets high from here:</b> ${p.never.map((o) => esc(label(o))).join(' · ')}` : ''}</div>`;
     el.querySelector('#ds-when').textContent = p.win.darkNow ? 'THE SKY RIGHT NOW' : `THE SKY AT ${clock(p.chartT)}, WHEN IT GETS DARK`;
     drawDome(p);
   }
@@ -243,7 +259,7 @@
   el.addEventListener('click', (e) => { e.stopPropagation(); if (e.target.closest('.back') && window.DeepSky && DeepSky.onBack) DeepSky.onBack(); });
   window.addEventListener('resize', () => { if (el.classList.contains('show')) render(); });
   window.DeepSky = {
-    onBack: null, plan,
+    onBack: null, plan, refresh: () => { if (el.classList.contains('show')) render(); },
     show(on) {
       el.classList.toggle('show', !!on); el.setAttribute('aria-hidden', on ? 'false' : 'true');
       clearInterval(timer); timer = null;
