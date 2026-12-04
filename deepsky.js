@@ -234,15 +234,44 @@
       ctx.fillStyle = '#ffb84a'; ctx.font = '700 11px ui-monospace, monospace'; ctx.fillText(`MOON ${p.moon.lit}%`, x, y + 18);
     }
     const picks = new Set(p.tonight.slice(0, CARDS).map((o) => o.id));
+    const marks = [];
     for (const o of p.tonight) {
       const h = o.chart; if (h.alt <= 0) continue;
       const [x, y] = xy(h.alt, h.az), low = h.alt < MIN_ALT;
       ctx.globalAlpha = low ? 0.35 : 1;
       ctx.strokeStyle = '#ffb84a'; ctx.fillStyle = '#ffb84a'; ctx.lineWidth = 2;
       mark(o.type, x, y, 5);
-      if (picks.has(o.id)) { ctx.fillStyle = '#e8eef4'; ctx.font = '700 11px ui-monospace, monospace'; ctx.textAlign = 'left'; ctx.fillText(o.id, x + 9, y - 7); ctx.textAlign = 'center'; }   // only tonight's best are named, so the chart stays readable
+      marks.push({ o, x, y });
     }
     ctx.globalAlpha = 1;
+    // Names for tonight's best only. V182 (William: "space them out a little more"): around
+    // Cassiopeia the names ran into each other. Each name tries spots around its mark, near
+    // ones first, and takes the first that doesn't cover another name or another mark; if
+    // none is free close by, it moves farther out with a thin line back to its mark.
+    ctx.font = '700 11px ui-monospace, monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    const taken = marks.map((m) => ({ x: m.x - 7, y: m.y - 7, w: 14, h: 14 }));
+    const hit = (a) => taken.some((b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h);
+    const inside = (a) => Math.hypot(a.x + a.w / 2 - c, a.y + a.h / 2 - c) < R + 6;
+    for (const m of marks.filter((m) => picks.has(m.o.id))) {
+      const w = ctx.measureText(m.o.id).width + 4, h = 13;
+      let spot = null;
+      for (const d of [9, 22, 36]) {
+        for (const [dx, dy] of [[1, -1], [1, 1], [-1, -1], [-1, 1], [0, -1.3], [0, 1.3], [1, 0], [-1, 0]]) {
+          const bx = dx > 0 ? m.x + d : dx < 0 ? m.x - d - w : m.x - w / 2, by = m.y + dy * d * 0.8 - h / 2;
+          const box = { x: bx, y: by, w, h };
+          if (!hit(box) && inside(box)) { spot = { box, far: d > 9 }; break; }
+        }
+        if (spot) break;
+      }
+      if (!spot) spot = { box: { x: m.x + 9, y: m.y - 7 - h / 2, w, h }, far: false };   // nowhere free: the old spot
+      taken.push(spot.box);
+      if (spot.far) {
+        ctx.strokeStyle = 'rgba(232,238,244,0.45)'; ctx.lineWidth = 1; ctx.beginPath();
+        ctx.moveTo(m.x, m.y); ctx.lineTo(Math.max(spot.box.x, Math.min(m.x, spot.box.x + spot.box.w)), Math.max(spot.box.y, Math.min(m.y, spot.box.y + spot.box.h))); ctx.stroke();
+      }
+      ctx.fillStyle = '#e8eef4'; ctx.fillText(m.o.id, spot.box.x + 2, spot.box.y + h / 2);
+    }
+    ctx.textAlign = 'center';
   }
 
   function render(now = Date.now()) {

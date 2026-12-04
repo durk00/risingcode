@@ -25,6 +25,17 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V182 (Dec 4, 2026): Deep Sky, a page past the Kitchen
+
+William: "one more page after the kitchen ... like a deep sky telescope with what's over, like what I would be able to pull from my Seestar. Because not all galaxies, not all nebula are visible from my sky year round."
+
+One swipe left of Kitchen (deepsky.js, deepskyclouds.js). Worked out on the device from the clock and the location, for 63 Seestar-friendly targets:
+- Tonight's dark hours (sun 18° down; 12° where it never gets that far, and "no dark sky tonight" in a far-north summer), the moon's phase and rise or set, and tonight's clouds in words.
+- TONIGHT'S BEST: the 12 best placed, with when each is highest, how high, which way to face, UP NOW, and a note when the moon is close or clouds are forecast at that hour. The rest of what's up tonight on one line.
+- OUT OF SEASON: what's up in daylight this time of year, grouped by the month it's back in the evening sky, and the ones that stay low from here.
+- A round chart of the sky looking up (overhead in the middle, N at top, E on the left; in daylight, the sky when it gets dark), object types told apart by shape, not color, names spaced so they don't run together, and a legend drawn with the chart's own shapes.
+- Clouds come from NOAA in the US and Open-Meteo (free, no key) elsewhere. Outside the US, with location allowed, it uses the device's own position, since the sky doesn't need NOAA.
 ## V181 (Dec 3, 2026): no stars in the kitchen window
 
 The kitchen window at night is just dark now. From a lit kitchen you can't see stars out the window, so it no longer draws any.
