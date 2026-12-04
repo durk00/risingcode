@@ -34,7 +34,7 @@
   <ul>
     <li><b>Swipe left or right</b> to move between the screens.</li>
     <li><b>Swipe down</b> for the menu. Start the swipe a little below the top edge, since the very top belongs to the iPad.</li>
-    <li><b>Swipe up from the middle</b> for the radio and TV: a good, long swipe straight up. Not from the very bottom edge, which also belongs to the iPad. On the Kitchen, swiping up scrolls the recipes instead, so use another screen.</li>
+    <li><b>Swipe up from the middle</b> for the radio and TV: a good, long swipe straight up. Not from the very bottom edge, which also belongs to the iPad. On the Kitchen and Deep Sky, swiping up scrolls the page instead, so use another screen.</li>
     <li><b>Tap</b> does something different on each screen, explained below.</li>
   </ul>
 
@@ -54,6 +54,7 @@
   <p><b>The screensaver.</b> One swipe right of Home. Pick which one in the menu under SCREENSAVER: the Christmas display (from late November into January; on Christmas Eve a radar tracks Santa, and a tap turns the sound on), plain rising code, the Earth, or the portrait. The Earth turns in real time with the real line between day and night, city lights on the night side, and Starcloud-1, the first data center in space, passing over on its real orbit.</p>
   <p><b>Weather station.</b> One swipe left of Home. The details, like a weather station in your kitchen: temperature, wind, humidity, pressure, rain chances, sunrise and sunset, and the next three days hour by hour. It uses the nearest station with a fresh reading and tells you how many minutes old it is.</p>
   <p><b>Kitchen.</b> Two swipes left of Home. Type what you have on hand, separated by commas, and tap <b>Find meals</b> for ideas, each with what you'd still need and how to make it.</p>
+  <p><b>Deep Sky.</b> Three swipes left of Home. What a small telescope like a Seestar can reach tonight: when it gets dark, the moon, the clouds, the best galaxies, nebulas and clusters with when each is highest and which way to face, and which ones are out of season and when they come back. The round chart is the sky looking straight up; the legend under it says what each shape is. Outside the US it shows your own sky if you've allowed location.</p>
   <p>Swipe the other way to come back to Home. On Christmas Eve the app opens on the Christmas display instead, so Santa's radar is the first thing you see.</p>
 
   <h2>RADIO AND TV</h2>
