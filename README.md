@@ -26,6 +26,10 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V183 (Dec 4, 2026): Deep Sky says YOUR SKY, not the town
+
+Deep Sky's header said "CENTRE HALL, PA", the town NOAA names for the iPad's location. William didn't want the town shown. A device using its own location now reads YOUR SKY (no town, no coordinates, in or outside the US). The Happy Valley setting, or no location, still reads HAPPY VALLEY, PA.
 ## V182 (Dec 4, 2026): Deep Sky, a page past the Kitchen
 
 William: "one more page after the kitchen ... like a deep sky telescope with what's over, like what I would be able to pull from my Seestar. Because not all galaxies, not all nebula are visible from my sky year round."
