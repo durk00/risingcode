@@ -59,49 +59,50 @@
 <body>
 <canvas id="rain" aria-label="Rising columns of glowing code in blue, green and white, with a red Christmas tree, a pulsing star, Santa's sleigh flying past now and then, and a thin radar line sweeping around"></canvas>
 <!-- The version shows in the hint for five seconds, so an old cached copy is easy to spot (Nov 23). -->
-<div id="hint">HOME · SWIPE RIGHT FOR THE SCREENSAVER · LEFT FOR WEATHER · DOWN FOR MENU · V193</div>
+<div id="hint">HOME · SWIPE RIGHT FOR THE SCREENSAVER · LEFT FOR WEATHER · DOWN FOR MENU · V194</div>
 
-<script src="place.js?v=193"></script>
-<script src="skypath.js?v=193"></script>
-<script src="wxnow.js?v=193"></script>
-<script src="wildlife.js?v=193"></script>
-<script src="birdcalls.js?v=193"></script>
-<script src="farm.js?v=193"></script>
-<script src="cattle.js?v=193"></script>
-<script src="homestead.js?v=193"></script>
-<script src="alertchime.js?v=193"></script>
-<script src="meteors.js?v=193"></script>
-<script src="winter.js?v=193"></script>
-<script src="details.js?v=193"></script>
-<script src="debris.js?v=193"></script>
-<script src="lights.js?v=193"></script>
-<script src="sat.js?v=193"></script>
-<script src="clouds.js?v=193"></script>
-<script src="earth.js?v=193"></script>
-<script src="face.js?v=193"></script>
-<script src="mealdb.js?v=193"></script>
-<script src="kitchen.js?v=193"></script>
-<script src="kitchenscene.js?v=193"></script>
-<script src="deepskyclouds.js?v=193"></script>
-<script src="deepsky.js?v=193"></script>
-<script src="deepskyview.js?v=193"></script>
-<script src="gpage.js?v=193"></script>
-<script src="verses.js?v=193"></script>
-<script src="tv.js?v=193"></script>
-<script src="tvguide.js?v=193"></script>
-<script src="tubeglow.js?v=193"></script>
-<script src="radio.js?v=193"></script>
-<script src="scores.js?v=193"></script>
-<script src="books.js?v=193"></script>
-<script src="radiodim.js?v=193"></script>
-<script src="radioalert.js?v=193"></script>
-<script src="phonefit.js?v=193"></script>
-<script src="howto.js?v=193"></script>
-<script src="menu.js?v=193"></script>
-<script src="nightclock.js?v=193"></script>
-<script src="respond-data.js?v=193"></script>
-<script src="respond.js?v=193"></script>
-<script src="firstrun.js?v=193"></script>
+<script src="place.js?v=194"></script>
+<script src="skypath.js?v=194"></script>
+<script src="wxnow.js?v=194"></script>
+<script src="wildlife.js?v=194"></script>
+<script src="birdcalls.js?v=194"></script>
+<script src="farm.js?v=194"></script>
+<script src="cattle.js?v=194"></script>
+<script src="homestead.js?v=194"></script>
+<script src="alertchime.js?v=194"></script>
+<script src="meteors.js?v=194"></script>
+<script src="winter.js?v=194"></script>
+<script src="details.js?v=194"></script>
+<script src="forecastpage.js?v=194"></script>
+<script src="debris.js?v=194"></script>
+<script src="lights.js?v=194"></script>
+<script src="sat.js?v=194"></script>
+<script src="clouds.js?v=194"></script>
+<script src="earth.js?v=194"></script>
+<script src="face.js?v=194"></script>
+<script src="mealdb.js?v=194"></script>
+<script src="kitchen.js?v=194"></script>
+<script src="kitchenscene.js?v=194"></script>
+<script src="deepskyclouds.js?v=194"></script>
+<script src="deepsky.js?v=194"></script>
+<script src="deepskyview.js?v=194"></script>
+<script src="gpage.js?v=194"></script>
+<script src="verses.js?v=194"></script>
+<script src="tv.js?v=194"></script>
+<script src="tvguide.js?v=194"></script>
+<script src="tubeglow.js?v=194"></script>
+<script src="radio.js?v=194"></script>
+<script src="scores.js?v=194"></script>
+<script src="books.js?v=194"></script>
+<script src="radiodim.js?v=194"></script>
+<script src="radioalert.js?v=194"></script>
+<script src="phonefit.js?v=194"></script>
+<script src="howto.js?v=194"></script>
+<script src="menu.js?v=194"></script>
+<script src="nightclock.js?v=194"></script>
+<script src="respond-data.js?v=194"></script>
+<script src="respond.js?v=194"></script>
+<script src="firstrun.js?v=194"></script>
 <script>
 (() => {
   const canvas = document.getElementById('rain');
@@ -259,6 +260,7 @@
   // left for Winter, right to come back (arrow keys on a computer). The iPad
   // remembers which one was showing.
   const SCENES = ['christmas', 'winter', 'details', 'kitchen'];
+  if (window.ForecastPage) SCENES.splice(SCENES.indexOf('kitchen'), 0, 'forecast');   // V194: the detailed forecast, one swipe left past the weather station
   if (window.DeepSky) SCENES.push('sky');                        // V182: Deep Sky, one more swipe left past Kitchen
   if (window.GPage && GPage.enabled) SCENES.push('g');           // V69: g, one more swipe left past Kitchen, on William's iPad   // V34: Kitchen, one more swipe left past Details   // V30: Details, one more swipe left past Winter
   // V94: the app always opens on Home (the house), not the screensaver. The one exception is
@@ -271,9 +273,10 @@
     scene = next;
     if (window.Kitchen) Kitchen.show(scene === 'kitchen');
     if (window.DeepSky) DeepSky.show(scene === 'sky');
+    if (window.ForecastPage) ForecastPage.show(scene === 'forecast');
     if (window.GPage) GPage.show(scene === 'g');
     try { localStorage.setItem('risingcode_scene', scene); } catch (e) {}
-    showLabel({ christmas: (isHoliday() ? 'CHRISTMAS' : 'SCREENSAVER') + ' · SWIPE LEFT FOR HOME', winter: 'HOME · SWIPE LEFT FOR WEATHER · RIGHT FOR THE SCREENSAVER', details: 'WEATHER STATION · SWIPE LEFT FOR KITCHEN · RIGHT FOR HOME', kitchen: SCENES.includes('sky') ? 'KITCHEN · SWIPE LEFT FOR DEEP SKY · RIGHT FOR WEATHER' : SCENES.includes('g') ? 'KITCHEN · SWIPE LEFT FOR g · RIGHT FOR WEATHER' : 'KITCHEN · SWIPE RIGHT FOR WEATHER', sky: SCENES.includes('g') ? 'DEEP SKY · SWIPE LEFT FOR g · RIGHT FOR KITCHEN' : 'DEEP SKY · SWIPE RIGHT FOR KITCHEN', g: SCENES.includes('sky') ? 'g · TAP BACK FOR DEEP SKY' : 'g · TAP BACK FOR KITCHEN' }[scene]);
+    showLabel({ christmas: (isHoliday() ? 'CHRISTMAS' : 'SCREENSAVER') + ' · SWIPE LEFT FOR HOME', winter: 'HOME · SWIPE LEFT FOR WEATHER · RIGHT FOR THE SCREENSAVER', details: SCENES.includes('forecast') ? 'WEATHER STATION · SWIPE LEFT FOR FORECAST · RIGHT FOR HOME' : 'WEATHER STATION · SWIPE LEFT FOR KITCHEN · RIGHT FOR HOME', forecast: 'FORECAST · SWIPE LEFT FOR KITCHEN · RIGHT FOR WEATHER', kitchen: (SCENES.includes('sky') ? 'KITCHEN · SWIPE LEFT FOR DEEP SKY' : SCENES.includes('g') ? 'KITCHEN · SWIPE LEFT FOR g' : 'KITCHEN') + (SCENES.includes('forecast') ? ' · RIGHT FOR FORECAST' : ' · RIGHT FOR WEATHER'), sky: SCENES.includes('g') ? 'DEEP SKY · SWIPE LEFT FOR g · RIGHT FOR KITCHEN' : 'DEEP SKY · SWIPE RIGHT FOR KITCHEN', g: SCENES.includes('sky') ? 'g · TAP BACK FOR DEEP SKY' : 'g · TAP BACK FOR KITCHEN' }[scene]);
   }
   // One scene over to the left (dir 1) or right (dir -1), stopping at the ends.
   function stepScene(dir) {
@@ -284,6 +287,8 @@
   if (window.Kitchen) Kitchen.onBack = () => stepScene(-1);     // the Back button in Kitchen (V35)
   if (window.DeepSky && scene === 'sky') DeepSky.show(true);     // V182: the iPad remembered Deep Sky
   if (window.DeepSky) DeepSky.onBack = () => stepScene(-1);
+  if (window.ForecastPage && scene === 'forecast') ForecastPage.show(true);   // V194
+  if (window.ForecastPage) ForecastPage.onBack = () => stepScene(-1);
   if (window.GPage && scene === 'g') GPage.show(true);           // the iPad remembered g (V69)
   if (window.GPage) GPage.onBack = () => stepScene(-1);
   // SCREENSAVER (V49): the first screen can be the Christmas display (tree, star, Santa,
@@ -302,7 +307,7 @@
 
   function draw() {
     if (window.WinterScene && WinterScene.syncX) WinterScene.syncX(scene === 'winter' && !(window.Menu && Menu.isOpen()));   // V144: the alert page's ✕ button
-    if (scene === 'kitchen' || scene === 'sky' || scene === 'g') return;   // Kitchen and g are pages of their own, nothing to draw (V34, V69)
+    if (scene === 'kitchen' || scene === 'sky' || scene === 'forecast' || scene === 'g') return;   // Kitchen and g are pages of their own, nothing to draw (V34, V69)
     if (scene === 'winter' && window.WinterScene) { WinterScene.draw(); return; }
     if (scene === 'details' && window.DetailsScene) { DetailsScene.draw(); return; }
     if (saver === 'earth' && window.EarthSaver) { EarthSaver.draw(); return; }   // the Earth screensaver (V50)
@@ -751,9 +756,10 @@
   // doesn't pop the radio up. Every other screen still brings it up.
   const RADIO_DY = () => Math.max(120, window.innerHeight * 0.18);
   // V182: Deep Sky is a scrolling page too, and gets the same protection.
-  const pageEl = () => document.getElementById(scene === 'sky' ? 'deepsky' : 'kitchen');
-  const kitchenScrolls = () => { const k = pageEl(); return (scene === 'kitchen' || scene === 'sky') && !!k && k.scrollHeight > k.clientHeight + 4; };
-  const kitchenScrolled = () => { const k = pageEl(); return (scene === 'kitchen' || scene === 'sky') && !!k && k.scrollTop > 0; };
+  const pageEl = () => document.getElementById(scene === 'sky' ? 'deepsky' : scene === 'forecast' ? 'forecast' : 'kitchen');
+  const pageScene = () => scene === 'kitchen' || scene === 'sky' || scene === 'forecast';   // V194: pages that scroll
+  const kitchenScrolls = () => { const k = pageEl(); return pageScene() && !!k && k.scrollHeight > k.clientHeight + 4; };
+  const kitchenScrolled = () => { const k = pageEl(); return pageScene() && !!k && k.scrollTop > 0; };
   const MENU_CLOSE_DY = 140;                      // V70: how far up a swipe must go to close the menu
   let lastX = 0, lastY = 0, scrolledStart = false, menuEndStart = false;
   // V143: while the alert's details page is open on Home, a drag on it scrolls its text and does

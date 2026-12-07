@@ -37,6 +37,13 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V194: the Forecast page (Dec 7, 2026)
+
+William: a more detailed forecast page after the weather station, "meaning, wind speed", from an example with day and night, feels-like, wind and gusts, chance of rain and of thunder, how much, and cloud cover. The tap box on Home stays the quick look ("just for at a glance").
+
+New page, `forecastpage.js`, one swipe left of the weather station (Home → Weather station → Forecast → Kitchen → Deep Sky). Seven days from NOAA, each split into day and night: the high or low, feels like (NOAA's apparent temperature: the warmest of the day, the coldest of the night), NOAA's own forecast words, the strongest wind with its direction, the strongest gust and about when (marked GUSTY at 25 mph, the solar alert's line), the chance of rain or snow and of thunder, the amount expected (rain and snow added up from NOAA's grid over that day or night), and the average cloud cover. A number NOAA didn't give is left off, not guessed. UV is from the EPA's free UV forecast (William: "you can add that as a second source behind NOAA"); it covers only the day ahead, so it shows on that day when EPA answers and is left off otherwise. Labels and the how-to updated; Kitchen is now three swipes left of Home and Deep Sky four.
+
 ## V193: five days in the tap forecast (Dec 7, 2026)
 
 William: "if you tap the screen on the home page, it gives you 3 days of the forecast. I don't know if that can go up to 5 days." NOAA's forecast covers seven days; the box now shows five. The taller box starts higher on the screen when it needs to, so it still ends above the ground, and on a phone held sideways the text steps down a size until all five days fit. On narrow screens the heading and the high/low line use shorter forms ("5 DAYS · HAPPY VALLEY", "HI 40° LO 27° · 10%") so the rain chance is no longer cut off.
