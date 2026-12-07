@@ -40,6 +40,11 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V197: UV for every day, from Open-Meteo (Dec 7, 2026)
+
+William: "If OpenMeteo is going to give a UV index for all days, that would be better." EPA's UV forecast covered only the day ahead. The Forecast page now takes each day's highest UV from Open-Meteo (free, no key, already used for the Deep Sky clouds outside the US), for all seven days, matched by the local calendar date, and shows it in the day half as "Max UV 2 (Low) · Open-Meteo". A day Open-Meteo doesn't answer for has no UV line. EPA is no longer asked.
+
 ## V196: the EPA's UV field name (Dec 7, 2026)
 
 No UV showed on the Forecast page. William opened EPA's daily UV address in Safari and got `[{"ZIP_CODE":"16828","CITY":"Centre Hall","STATE":"PA","UV_INDEX":"2","UV_ALERT":"0","DATE":"Dec/07/2026"}]`: the number is in UV_INDEX, as text, where EPA's web-services page names the column UV_VALUE. The page now reads UV_INDEX (and still UV_VALUE if that ever comes back).
