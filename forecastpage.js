@@ -14,10 +14,10 @@
 //   cloud cover  the average over the day or night
 // Nothing is filled in that NOAA didn't give: a missing number is left off, not guessed.
 // UV is the one thing from a second source (William: "you can add that as a second source
-// behind NOAA"): EPA's free UV forecast, which only covers the day ahead, so it shows on that
-// day when EPA answers and is left off otherwise.
+// behind NOAA"): first EPA's (V194-196), which only covered the day ahead; since V197 Open-Meteo's,
+// which gives every day of the week.
 (() => {
-  const HOME = { lat: 40.8473, lon: -77.6858, zip: '16828' };   // Happy Valley is Centre Hall
+  const HOME = { lat: 40.8473, lon: -77.6858 };   // Happy Valley is Centre Hall
   const GUSTY = 25;   // the gust line on William's solar alert; gusts at or over it are marked
   const css = `
   #forecast { position: fixed; inset: 0; z-index: 5; display: none; background: #05080c; color: #e8eef4; overflow-y: auto;
@@ -51,7 +51,7 @@
   const el = document.createElement('div'); el.id = 'forecast'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `<div class="wrap"><button type="button" class="back" aria-label="Back to the weather station">← Back</button><h1>FORECAST</h1>
     <p class="sub" id="fc-sub"></p><div id="fc-days"><div class="msg">Getting the forecast…</div></div>
-    <p class="note">From NOAA, the National Weather Service: the words are NOAA's own forecast for each day and night; the numbers are worked out from its hour-by-hour forecast over that day or night. Feels like is for the warmest hour of the day and the coldest of the night, shown when wind or humidity makes it 3° or more different. Wind and gusts are the strongest expected, gusts with about when. A number NOAA didn't give is left off. UV is from the EPA's forecast, which only covers the day ahead.</p></div>`;
+    <p class="note">From NOAA, the National Weather Service: the words are NOAA's own forecast for each day and night; the numbers are worked out from its hour-by-hour forecast over that day or night. Feels like is for the warmest hour of the day and the coldest of the night, shown when wind or humidity makes it 3° or more different. Wind and gusts are the strongest expected, gusts with about when. A number NOAA didn't give is left off. UV is each day's highest, from Open-Meteo's free forecast.</p></div>`;
   document.body.appendChild(el);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -106,23 +106,23 @@
     };
   }
 
-  // ---- EPA's UV forecast (the day ahead) ----
+  // ---- UV for every day (V197) ----
+  // William: "If OpenMeteo is going to give a UV index for all days, that would be better." EPA's
+  // forecast covered only the day ahead; Open-Meteo (free, no key, already used for the Deep Sky
+  // clouds outside the US) gives each day's highest UV for the whole week. Kept by date; a day
+  // it doesn't answer for is left without a UV line.
   const uvWords = (n) => n >= 11 ? 'Extreme' : n >= 8 ? 'Very High' : n >= 6 ? 'High' : n >= 3 ? 'Moderate' : 'Low';
   async function uvFor(place) {
-    const base = 'https://data.epa.gov/dmapservice/getEnvirofactsUVDAILY/';
-    const home = Math.abs(place.lat - HOME.lat) < 0.01 && Math.abs(place.lon - HOME.lon) < 0.01;
-    const url = home ? `${base}ZIP/${HOME.zip}/JSON` : place.city && place.state ? `${base}CITY/${encodeURIComponent(place.city)}/STATE/${encodeURIComponent(place.state)}/JSON` : null;
-    if (!url) return null;
     try {
-      const r = await fetch(url); if (!r.ok) return null;
-      const rows = await r.json(), row = Array.isArray(rows) ? rows[0] : null;
-      if (!row) return null;
-      const v = Number(row.UV_INDEX ?? row.UV_VALUE ?? row.uv_index ?? row.uv_value), d = String(row.DATE ?? row.date ?? '');   // V196: EPA sends UV_INDEX ("2"), not the UV_VALUE its docs name
-      const m = /([A-Z]{3})\/(\d{1,2})\/(\d{4})/i.exec(d);   // EPA writes "DEC/07/2026"
-      if (!Number.isFinite(v)) return null;
-      const day = m ? new Date(`${m[1]} ${m[2]}, ${m[3]}`) : new Date(d);   // or whatever date form EPA sends
-      return isNaN(day) ? null : { date: day.toDateString(), uv: v };
-    } catch (e) { return null; }   // EPA not answering: UV is simply left off
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&daily=uv_index_max&timezone=auto&forecast_days=8`);
+      if (!r.ok) return null;
+      const d = (await r.json()).daily || {}, out = {};
+      (d.time || []).forEach((t, i) => {
+        const v = d.uv_index_max && d.uv_index_max[i], m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || '');
+        if (m && typeof v === 'number') out[new Date(+m[1], +m[2] - 1, +m[3]).toDateString()] = Math.round(v);   // the local calendar day, not UTC midnight
+      });
+      return out;
+    } catch (e) { return null; }   // not answering: UV is simply left off
   }
 
   let data = null, status = 'idle', loadedAt = 0, loadingFor = '';
@@ -148,7 +148,7 @@
         const half = { label: per.name, temp: per.temperature, words: per.detailedForecast || per.shortForecast || '', ...halfOf(g, a, b, !!per.isDaytime) };
         days.get(k)[per.isDaytime ? 'day' : 'night'] = half;
       }
-      if (uv && days.has(uv.date) && days.get(uv.date).day) days.get(uv.date).day.uv = uv.uv;
+      for (const d of days.values()) if (uv && d.day && uv[d.key] !== undefined) d.day.uv = uv[d.key];
       data = { place: p.name, updated: fc.properties.updateTime || fc.properties.generatedAt, days: [...days.values()] };
       status = 'ok'; loadedAt = Date.now();
     } catch (e) { if (loadingFor === key) status = 'offline'; }
@@ -174,7 +174,7 @@
     if (h.rain !== null && (h.rainRaw > 0 || (h.snow ?? 0) === 0)) rows.push(['Precipitation', h.rain >= 0.01 ? `${h.rain.toFixed(2)} in` : h.rainRaw > 0 ? 'a trace' : '0.00 in']);
     if (h.snow !== null && h.snow > 0) rows.push(['Snow', `${h.snow.toFixed(1)} in`]);
     if (h.cloud !== null) rows.push(['Cloud cover', `${h.cloud}%`]);
-    if (isDay && h.uv !== undefined) rows.push(['Max UV', `${h.uv} (${uvWords(h.uv)}) <span style="color:#93a4b4;font-weight:500">· EPA</span>`]);
+    if (isDay && h.uv !== undefined) rows.push(['Max UV', `${h.uv} (${uvWords(h.uv)}) <span style="color:#93a4b4;font-weight:500">· Open-Meteo</span>`]);
     return `<div class="half${only ? ' only' : ''}"><div class="when">${esc(h.label.toUpperCase())}</div>
       <div class="temp">${esc(h.temp)}°<span>${isDay ? 'HIGH' : 'LOW'}</span></div>
       ${feelsLine(h)}
