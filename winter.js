@@ -50,6 +50,8 @@
   // forecast in words, the high and low, and the chance of rain or snow. Tap again
   // to close it. (Taps here make no sound; sounds belong to the Christmas display.)
   let days = [], panelOpen = false, panelA = 0;
+  // V193 (William: "I don't know if that can go up to 5 days"): NOAA gives seven, the box shows five.
+  const FORECAST_DAYS = 5;
 
   // DAWN AND DUSK (V46): daylight follows the real sunrise and sunset for Happy Valley, worked
   // out on the device for each day of the year, not the forecast's 6-to-6 periods. The sky
@@ -212,7 +214,7 @@
         else { e.lo = p.temperature; if (!e.words) e.words = p.shortForecast; }
         e.pop = Math.max(e.pop, (p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value) || 0);
       }
-      days = [...byDate.values()].slice(0, 3);
+      days = [...byDate.values()].slice(0, FORECAST_DAYS);
     } catch (e) {
       if (stale()) return;
       wx = Object.assign({}, wx, { status: 'offline', day: isDayByClock() });
@@ -1041,11 +1043,15 @@
   function panel() {
     panelA += ((panelOpen ? 1 : 0) - panelA) * 0.15;
     if (panelA < 0.02) return;
-    const fs = Math.max(12, Math.min(20, Math.round(Math.min(W, H) / 38)));
+    let fs = Math.max(12, Math.min(20, Math.round(Math.min(W, H) / 38)));
+    // V193: five days on a phone held sideways ran off the bottom; the text steps down until the box fits.
+    const boxH = (f) => f * 0.8 * 2 + f * 1.2 + Math.max(1, days.length) * (f * 1.45 * 3 + f * 0.6);
+    while (fs > 9 && boxH(fs) > H * 0.9) fs--;
     const x = W * 0.04, w = Math.min(W * 0.4, house.x - W * 0.07, fs * 19);
     const lineH = fs * 1.45, blockH = lineH * 3 + fs * 0.6, pad = fs * 0.8;
-    const h = pad * 2 + fs * 1.2 + Math.max(1, days.length) * blockH;
-    const y = Math.max(H * 0.29, Math.min(H * 0.32, groundY(x) - h - H * 0.03));
+    const h = boxH(fs);
+    // V193: five days make a taller box; it starts higher when it has to, so it still ends above the ground.
+    const y = Math.max(H * 0.06, Math.min(H * 0.32, groundY(x) - h - H * 0.03));
     ctx.save(); ctx.globalAlpha = panelA;
     ctx.fillStyle = 'rgba(8,12,18,0.78)'; ctx.strokeStyle = 'rgba(230,238,246,0.35)'; ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1053,9 +1059,11 @@
     ctx.fill(); ctx.stroke();
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     ctx.fillStyle = '#9fb0c0'; ctx.font = `600 ${Math.round(fs * 0.75)}px ui-monospace, Menlo, monospace`;
-    ctx.fillText(`NOAA · ${placeName()} · 3 DAYS`, x + pad, y + pad);
-    if (!days.length) { ctx.fillStyle = '#eef3f8'; ctx.font = `500 ${fs}px ui-monospace, Menlo, monospace`; ctx.fillText(wx.status === 'offline' ? 'Forecast unavailable' : 'Loading…', x + pad, y + pad + fs * 1.6); }
     const fit = (text, max) => { let s2 = text; while (s2.length > 3 && ctx.measureText(s2).width > max) s2 = s2.slice(0, -2); return s2 === text ? s2 : s2.trim() + '…'; };
+    // V193: on a phone the heading ran past the box's edge; the shorter one is used when the long one won't fit.
+    const head = `NOAA · ${placeName()} · ${days.length || FORECAST_DAYS} DAYS`;
+    ctx.fillText(ctx.measureText(head).width <= w - pad * 2 ? head : fit(`${days.length || FORECAST_DAYS} DAYS · ${placeName()}`, w - pad * 2), x + pad, y + pad);
+    if (!days.length) { ctx.fillStyle = '#eef3f8'; ctx.font = `500 ${fs}px ui-monospace, Menlo, monospace`; ctx.fillText(wx.status === 'offline' ? 'Forecast unavailable' : 'Loading…', x + pad, y + pad + fs * 1.6); }
     days.forEach((d, i) => {
       const by = y + pad + fs * 1.2 + i * blockH + fs * 0.4;
       if (i) { ctx.fillStyle = 'rgba(230,238,246,0.15)'; ctx.fillRect(x + pad, by - fs * 0.35, w - pad * 2, 1); }
@@ -1066,7 +1074,10 @@
       icon(readWords(d.words), d.hi === null, x + w - pad - fs * 1.2, by + fs * 1.15, fs * 1.15);
       const temps = [d.hi !== null ? `HIGH ${d.hi}°` : '', d.lo !== null ? `LOW ${d.lo}°` : ''].filter(Boolean).join('  ');
       ctx.fillStyle = '#ffffff'; ctx.font = `600 ${Math.round(fs * 0.9)}px ui-monospace, Menlo, monospace`;
-      ctx.fillText(fit(temps + (d.pop ? `  ·  ${d.pop}% PRECIP` : ''), w - pad * 2), x + pad, by + lineH * 2);
+      // V193: on a narrow screen the rain chance was cut to "·…"; a shorter form keeps the number.
+      const longT = temps + (d.pop ? `  ·  ${d.pop}% PRECIP` : '');
+      const shortT = [d.hi !== null ? `HI ${d.hi}°` : '', d.lo !== null ? `LO ${d.lo}°` : ''].filter(Boolean).join(' ') + (d.pop ? ` · ${d.pop}%` : '');
+      ctx.fillText(ctx.measureText(longT).width <= w - pad * 2 ? longT : fit(shortT, w - pad * 2), x + pad, by + lineH * 2);
     });
     ctx.restore();
   }
