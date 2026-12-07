@@ -36,6 +36,11 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V193: five days in the tap forecast (Dec 7, 2026)
+
+William: "if you tap the screen on the home page, it gives you 3 days of the forecast. I don't know if that can go up to 5 days." NOAA's forecast covers seven days; the box now shows five. The taller box starts higher on the screen when it needs to, so it still ends above the ground, and on a phone held sideways the text steps down a size until all five days fit. On narrow screens the heading and the high/low line use shorter forms ("5 DAYS · HAPPY VALLEY", "HI 40° LO 27° · 10%") so the rain chance is no longer cut off.
+
 ## V192 (Dec 4, 2026): RATED 17+ over EMERGENCIES
 
 William: "I would just put 17 plus. Right above the emergencies button. Doesn't have to be that big." A small RATED 17+ tag sits centered over the EMERGENCIES button at the top of the menu. The app's own content is PG-13 at worst (old public-domain films, some old cartoons, uncensored lyrics on newer radio); the links out to YouTube, Tubi and Pluto TV count as unrestricted web access, which the app stores rate 17+.
