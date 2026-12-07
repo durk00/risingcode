@@ -117,7 +117,7 @@
       const r = await fetch(url); if (!r.ok) return null;
       const rows = await r.json(), row = Array.isArray(rows) ? rows[0] : null;
       if (!row) return null;
-      const v = Number(row.UV_VALUE ?? row.uv_value), d = String(row.DATE ?? row.date ?? '');
+      const v = Number(row.UV_INDEX ?? row.UV_VALUE ?? row.uv_index ?? row.uv_value), d = String(row.DATE ?? row.date ?? '');   // V196: EPA sends UV_INDEX ("2"), not the UV_VALUE its docs name
       const m = /([A-Z]{3})\/(\d{1,2})\/(\d{4})/i.exec(d);   // EPA writes "DEC/07/2026"
       if (!Number.isFinite(v)) return null;
       const day = m ? new Date(`${m[1]} ${m[2]}, ${m[3]}`) : new Date(d);   // or whatever date form EPA sends
