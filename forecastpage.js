@@ -35,6 +35,7 @@
   #forecast .half { padding: 12px 14px; min-width: 0; }
   #forecast .half + .half { border-left: 2px solid #1c2833; }
   #forecast .half.only { grid-column: 1 / -1; }
+  #forecast canvas.ic { position: static; float: right; width: 60px; height: 60px; min-height: 0; margin: 2px 0 0 10px; background: transparent; }   /* the page's own canvas rule makes every canvas full-screen */
   #forecast .when { color: #93a4b4; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; }
   #forecast .temp { font-size: 30px; font-weight: 800; color: #ffffff; line-height: 1.15; }
   #forecast .temp span { font-size: 14px; color: #93a4b4; font-weight: 700; margin-left: 6px; }
@@ -145,7 +146,7 @@
         // A night belongs to the day it starts on (Tonight goes with today).
         const k = d.toDateString();
         if (!days.has(k)) days.set(k, { key: k, name: d.toLocaleDateString(undefined, { weekday: 'long' }).toUpperCase(), date: d.toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' }), day: null, night: null });
-        const half = { label: per.name, temp: per.temperature, words: per.detailedForecast || per.shortForecast || '', ...halfOf(g, a, b, !!per.isDaytime) };
+        const half = { label: per.name, temp: per.temperature, words: per.detailedForecast || per.shortForecast || '', short: per.shortForecast || '', mid: a + (b - a) / 2, ...halfOf(g, a, b, !!per.isDaytime) };
         days.get(k)[per.isDaytime ? 'day' : 'night'] = half;
       }
       for (const d of days.values()) if (uv && d.day && uv[d.key] !== undefined) d.day.uv = uv[d.key];
@@ -175,7 +176,10 @@
     if (h.snow !== null && h.snow > 0) rows.push(['Snow', `${h.snow.toFixed(1)} in`]);
     if (h.cloud !== null) rows.push(['Cloud cover', `${h.cloud}%`]);
     if (isDay && h.uv !== undefined) rows.push(['Max UV', `${h.uv} (${uvWords(h.uv)}) <span style="color:#93a4b4;font-weight:500">· Open-Meteo</span>`]);
-    return `<div class="half${only ? ' only' : ''}"><div class="when">${esc(h.label.toUpperCase())}</div>
+    // V198: the sky in a picture, from NOAA's own short forecast for that day or night (the same
+    // icons and rules as the box on Home: "Mostly Sunny" draws sun, only "Partly" adds a cloud, fog
+    // draws fog). Nights show the moon as it will be that night.
+    return `<div class="half${only ? ' only' : ''}"><canvas class="ic" data-words="${esc(h.short)}" data-night="${isDay ? '' : '1'}" data-t="${h.mid}" aria-label="${esc(h.short)}"></canvas><div class="when">${esc(h.label.toUpperCase())}</div>
       <div class="temp">${esc(h.temp)}°<span>${isDay ? 'HIGH' : 'LOW'}</span></div>
       ${feelsLine(h)}
       <div class="words">${esc(h.words)}</div>
@@ -196,6 +200,14 @@
       const both = d.day && d.night;
       return `<div class="day"><h2>${esc(d.name)}<small>${esc(d.date)}</small></h2><div class="halves">${halfHtml(d.day, true, !both)}${halfHtml(d.night, false, !both)}</div></div>`;
     }).join('');
+    if (window.WinterScene && WinterScene.icon) {
+      const px = Math.min(3, window.devicePixelRatio || 1);
+      for (const cv of box.querySelectorAll('canvas.ic')) {
+        cv.width = 60 * px; cv.height = 60 * px;
+        const c = cv.getContext('2d'); c.scale(px, px);
+        WinterScene.icon(cv.dataset.words, !!cv.dataset.night, 30, 30, 20, c, cv.dataset.night ? +cv.dataset.t : undefined);
+      }
+    }
   }
 
   el.addEventListener('click', (e) => { e.stopPropagation(); if (e.target.closest('.back') && window.ForecastPage && ForecastPage.onBack) ForecastPage.onBack(); });
