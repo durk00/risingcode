@@ -74,6 +74,7 @@
       <p class="uses">Uses your: ${list(m.have) || '—'}</p>
       ${m.staple.length ? `<div class="assume">⚠ ASSUMES you have: ${list(m.staple)}</div>` : ''}
       ${m.need.length ? `<div class="need">STILL NEEDS: ${list(m.need)}</div>` : ''}
+      ${window.Diabetic ? Diabetic.box(m.parts.map(p => p.ing)) : ''}
       <details><summary>HOW TO MAKE IT (${m.steps.length} STEPS)</summary><ol>${m.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       ${m.video ? `<p class="steps">Video: ${esc(m.video)}</p>` : ''}</details></div>`).join('');
   }

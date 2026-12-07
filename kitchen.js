@@ -117,7 +117,8 @@
       <p class="uses">Uses your: ${esc(m.uses.join(', '))}</p>
       ${m.assumed.length ? `<div class="assume">⚠ ASSUMES you have (you didn’t list these): ${esc(m.assumed.join(', '))}</div>` : ''}
       ${m.missing.length ? `<div class="need">STILL NEEDS: ${esc(m.missing.join(', '))}</div>` : ''}
-      <p class="steps">${esc(m.steps)}</p></div>`).join('');
+      ${window.Diabetic ? Diabetic.box([...m.uses, ...m.assumed, ...m.missing]) : ''}
+      <p class="steps">${esc(m.steps)}</p></div>`).join('');   // V199: diabetic swaps (diabetic.js)
     const web = window.MealDB ? '<h3 class="src">FROM THEMEALDB · FULL RECIPES</h3><div id="kitchen-web"><p class="msg">Searching TheMealDB…</p></div>' : '';
     out.innerHTML = '<h3 class="src">QUICK IDEAS · BUILT-IN LIST</h3>' + built + web;
     if (window.MealDB) MealDB.find(input.value).then((res) => {

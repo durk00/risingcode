@@ -42,6 +42,13 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V199: diabetic-friendly swaps in the Kitchen (Dec 7, 2026)
+
+William: "Isn't there another way for the app to give you diabetic friendly recipes? ... it could be right under that search bar", and from what Chris worked out: almond flour instead of white flour ("You can make cake with it ... thin crust pizza"), monk fruit instead of sugar or artificial sweetener.
+
+New `diabetic.js`: a **Diabetic-friendly** box under the Kitchen's search bar (kept on the device). Ticked, every recipe card, built-in and TheMealDB, shows DIABETIC SWAPS for the high-carb ingredients it actually uses: flour → almond flour (with a note that it bakes heavier and wants more binding), sugar → monk fruit (read the label: many are blended with erythritol), honey and syrups → monk fruit syrup, rice → cauliflower rice, pasta → zucchini noodles or spaghetti squash, potatoes → cauliflower or turnips, breadcrumbs → almond flour or crushed pork rinds, bread and tortillas → lettuce wraps or low-carb versions, cornstarch → a pinch of xanthan gum, pastry → an almond-flour crust. Rice vinegar, sugar snap peas, almond flour itself and the like are not swapped. No carb counts: no free source gives them without a key or a server, and a made-up count is the wrong thing to hand a diabetic. One line under the box says so and links the American Diabetes Association's free Diabetes Food Hub for recipes with full nutrition.
+
 ## V198: a sky picture for each day and night on the Forecast page (Dec 7, 2026)
 
 William: "if it's going to be just sunny, to show the sun? If it's going to be partly cloudy, that it would accurately show partly cloudy, even foggy." Each day and night half on the Forecast page now has the same weather picture as the box on Home, drawn from NOAA's own short forecast for that period with the same rules: "Sunny" and "Mostly Sunny" draw the sun, only "Partly" adds a cloud, "Cloudy"/"Mostly Cloudy" draw clouds, fog draws fog, rain and snow draw what's falling. Nights draw the moon as it will be that night, not tonight's (winter.js's shared icon now takes a time for its moon phase); around a new moon that is a dark disc, as it is in the sky.
