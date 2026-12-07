@@ -41,6 +41,11 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V198: a sky picture for each day and night on the Forecast page (Dec 7, 2026)
+
+William: "if it's going to be just sunny, to show the sun? If it's going to be partly cloudy, that it would accurately show partly cloudy, even foggy." Each day and night half on the Forecast page now has the same weather picture as the box on Home, drawn from NOAA's own short forecast for that period with the same rules: "Sunny" and "Mostly Sunny" draw the sun, only "Partly" adds a cloud, "Cloudy"/"Mostly Cloudy" draw clouds, fog draws fog, rain and snow draw what's falling. Nights draw the moon as it will be that night, not tonight's (winter.js's shared icon now takes a time for its moon phase); around a new moon that is a dark disc, as it is in the sky.
+
 ## V197: UV for every day, from Open-Meteo (Dec 7, 2026)
 
 William: "If OpenMeteo is going to give a UV index for all days, that would be better." EPA's UV forecast covered only the day ahead. The Forecast page now takes each day's highest UV from Open-Meteo (free, no key, already used for the Deep Sky clouds outside the US), for all seven days, matched by the local calendar date, and shows it in the day half as "Max UV 2 (Low) · Open-Meteo". A day Open-Meteo doesn't answer for has no UV line. EPA is no longer asked.

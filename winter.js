@@ -751,12 +751,12 @@
   // precipitation: sun; sun behind a cloud; cloud; cloud with rain streaks; cloud
   // with snowflakes; cloud with both for a mix; fog lines. A moon stands in for
   // the sun when only tonight's forecast is left. Shapes differ, not just colors.
-  function icon(kind, night, cx, cy, r) {
+  function icon(kind, night, cx, cy, r, age) {   // V198: age, a night's own moon phase (the Forecast page's later nights)
     const { fall, sky } = kind;
     ctx.save(); ctx.lineCap = 'round';
     const sun = (x0, y0, rr) => {
       if (night) {
-        moon(x0, y0, rr * 0.75, '#e8eef6');                               // tonight's real phase (V41)
+        moon(x0, y0, rr * 0.75, '#e8eef6', age === undefined ? moonAge() : age);   // tonight's real phase (V41), or that night's (V198)
         return;
       }
       ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = Math.max(1.5, rr * 0.14);
@@ -1088,7 +1088,7 @@
     houseCheck: () => ({ outline: houseKeep, stars: stars.length, starsInside: stars.filter(s => inOutline(houseKeep, s.x, s.y)).length, house }),
     drawMoon(c, cx, cy, R, age) { const keep = ctx; ctx = c; moon(cx, cy, R, '#e8eef6', age); ctx = keep; },   // for checking the phases
     // The forecast-box weather icon, shared with the weather station page (V40).
-    icon(words, night, cx, cy, r, c) { const keep = ctx; ctx = c || ctx; icon(readWords(words), night, cx, cy, r); ctx = keep; },
+    icon(words, night, cx, cy, r, c, t) { const keep = ctx; ctx = c || ctx; icon(readWords(words), night, cx, cy, r, t === undefined ? undefined : moonAge(t)); ctx = keep; },   // V198: t, the time whose moon to show
     // A tap: on the details page only its ✕ closes it; otherwise opens it if the tap is on the alert
     // banner; otherwise opens or closes the three-day forecast.
     tap(x, y) {
