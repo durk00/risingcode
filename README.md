@@ -39,6 +39,11 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+
+## V196: the EPA's UV field name (Dec 7, 2026)
+
+No UV showed on the Forecast page. William opened EPA's daily UV address in Safari and got `[{"ZIP_CODE":"16828","CITY":"Centre Hall","STATE":"PA","UV_INDEX":"2","UV_ALERT":"0","DATE":"Dec/07/2026"}]`: the number is in UV_INDEX, as text, where EPA's web-services page names the column UV_VALUE. The page now reads UV_INDEX (and still UV_VALUE if that ever comes back).
+
 ## V195: Forecast page, first real look (Dec 7, 2026)
 
 William's first look at the live page. "This Afternoon" showed a 51° high and "Feels like 32°": the 51 was the morning's high, and the afternoon period only starts at 3 PM, when it was about 41° in an 18 mph wind. Some nights read backwards too (low 24°, feels like 26°), because NOAA's low comes from its daily minimum and the hourly numbers rarely reach it. Feels like is now taken at the warmest hour of the day (coldest of the night), shown only when wind or humidity moves it 3° or more, with the air temperature at that hour when it isn't the high or low printed above: "Feels like 32° (when it's 41°)". An amount under a hundredth of an inch but not none says "a trace", not "0.00 in" beside a 51% chance; 0 mph wind says "Calm".
