@@ -51,7 +51,7 @@
   const el = document.createElement('div'); el.id = 'forecast'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `<div class="wrap"><button type="button" class="back" aria-label="Back to the weather station">← Back</button><h1>FORECAST</h1>
     <p class="sub" id="fc-sub"></p><div id="fc-days"><div class="msg">Getting the forecast…</div></div>
-    <p class="note">From NOAA, the National Weather Service: the words are NOAA's own forecast for each day and night; the numbers are worked out from its hour-by-hour forecast over that day or night. Feels like is the warmest of the day and the coldest of the night. Wind and gusts are the strongest expected, gusts with about when. A number NOAA didn't give is left off. UV is from the EPA's forecast, which only covers the day ahead.</p></div>`;
+    <p class="note">From NOAA, the National Weather Service: the words are NOAA's own forecast for each day and night; the numbers are worked out from its hour-by-hour forecast over that day or night. Feels like is for the warmest hour of the day and the coldest of the night, shown when wind or humidity makes it 3° or more different. Wind and gusts are the strongest expected, gusts with about when. A number NOAA didn't give is left off. UV is from the EPA's forecast, which only covers the day ahead.</p></div>`;
   document.body.appendChild(el);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -86,11 +86,17 @@
     const thunder = hourly(spans(g.probabilityOfThunder), a, b), sky = hourly(spans(g.skyCover), a, b);
     const top = (xs) => xs.length ? xs.reduce((m, x) => (x.v > m.v ? x : m)) : null;
     const low = (xs) => xs.length ? xs.reduce((m, x) => (x.v < m.v ? x : m)) : null;
-    const w = top(wind), gu = top(gust), f = day ? top(feels) : low(feels);
+    const w = top(wind), gu = top(gust);
+    // V195: feels like at the warmest hour of the day (coldest of the night), next to the air
+    // temperature at that same hour. "This afternoon" starts late, after the morning's high: a
+    // 32° feels-like under a 51° high read wrong when it was really 41° with an 18 mph wind then.
+    const air = hourly(spans(g.temperature), a, b), hot = day ? top(air) : low(air);
+    const fAt = hot ? at(spans(g.apparentTemperature), hot.t) : null;
     const rain = total(spans(g.quantitativePrecipitation), a, b), snow = total(spans(g.snowfallAmount), a, b);
     return {
-      feels: f ? Math.round(f.v) : null,
+      feels: fAt === null ? null : Math.round(fAt), feelsAir: hot ? Math.round(hot.v) : null,
       wind: w ? { mph: Math.round(w.v), from: compass(at(dir, w.t)) } : null,
+      rainRaw: rain,
       gust: gu && gu.v > 0 ? { mph: Math.round(gu.v), t: gu.t } : null,
       pop: pop.length ? Math.round(top(pop).v) : null,
       thunder: thunder.length ? Math.round(top(thunder).v) : null,
@@ -150,20 +156,28 @@
     render();
   }
 
+  // V195: only when wind or humidity moves it 3° or more; with the air temperature at that hour
+  // when that isn't the high or low printed above it.
+  function feelsLine(h) {
+    if (h.feels === null || h.feelsAir === null || Math.abs(h.feels - h.feelsAir) < 3) return '';
+    const when = Math.abs(h.feelsAir - h.temp) >= 3 ? ` (when it’s ${h.feelsAir}°)` : '';
+    return `<div class="feels">Feels like ${h.feels}°${when}</div>`;
+  }
   function halfHtml(h, isDay, only) {
     if (!h) return '';
     const rows = [];
-    if (h.wind) rows.push(['Wind', `${h.wind.from} ${h.wind.mph} mph`]);
+    if (h.wind) rows.push(['Wind', h.wind.mph === 0 ? 'Calm' : `${h.wind.from} ${h.wind.mph} mph`]);
     if (h.gust) rows.push(['Gusts', `${h.gust.mph} mph, around ${clock(h.gust.t)}${h.gust.mph >= GUSTY ? '<span class="tag">GUSTY</span>' : ''}`]);
     if (h.pop !== null) rows.push(['Rain/snow chance', `${h.pop}%`]);
     if (h.thunder !== null) rows.push(['Thunder chance', `${h.thunder}%`]);
-    if (h.rain !== null && (h.rain > 0 || (h.snow ?? 0) === 0)) rows.push(['Precipitation', `${h.rain.toFixed(2)} in`]);
+    // V195: under a hundredth of an inch, but not none, is "a trace", not "0.00 in" beside a 51% chance.
+    if (h.rain !== null && (h.rainRaw > 0 || (h.snow ?? 0) === 0)) rows.push(['Precipitation', h.rain >= 0.01 ? `${h.rain.toFixed(2)} in` : h.rainRaw > 0 ? 'a trace' : '0.00 in']);
     if (h.snow !== null && h.snow > 0) rows.push(['Snow', `${h.snow.toFixed(1)} in`]);
     if (h.cloud !== null) rows.push(['Cloud cover', `${h.cloud}%`]);
     if (isDay && h.uv !== undefined) rows.push(['Max UV', `${h.uv} (${uvWords(h.uv)}) <span style="color:#93a4b4;font-weight:500">· EPA</span>`]);
     return `<div class="half${only ? ' only' : ''}"><div class="when">${esc(h.label.toUpperCase())}</div>
       <div class="temp">${esc(h.temp)}°<span>${isDay ? 'HIGH' : 'LOW'}</span></div>
-      ${h.feels !== null ? `<div class="feels">Feels like ${h.feels}°</div>` : ''}
+      ${feelsLine(h)}
       <div class="words">${esc(h.words)}</div>
       <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>`;
   }
