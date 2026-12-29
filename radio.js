@@ -39,9 +39,9 @@
   const KEY = 'risingcode_radio';
   const MIRRORS = ['de1', 'de2', 'fi1', 'nl1', 'at1'].map(s => `https://${s}.api.radio-browser.info`).concat('https://all.api.radio-browser.info');
   const BANDS = [
-    { id: '70s', tags: ['70s'] },
-    { id: '80s', tags: ['80s'] },
-    { id: '90s', tags: ['90s'] },
+    { id: '70s', tags: ['70s', '1970s'] },   // V200: the spelled-out decade too, in case a tag goes missing
+    { id: '80s', tags: ['80s', '1980s'] },
+    { id: '90s', tags: ['90s', '1990s'] },
     { id: '00s', tags: ['2000s', '00s'] },
     { id: '10s', tags: ['2010s', '10s'] },
     { id: '20s', tags: ['2020s', 'top 40'] },
@@ -60,14 +60,20 @@
   saved.pos = saved.pos || {}; saved.lists = saved.lists || {};
 
   // ---- station lists ----------------------------------------------------------------
+  // V200 (Dec 29, 2026): on Dec 29 the first server, de1, answered the 70s, 80s and 90s with an
+  // empty list ([]) while it was up, so those decades said NOTHING PLAYABLE on every device and
+  // only the decades kept from earlier still played. Now an empty answer counts as no answer: the
+  // radio asks the next server, and only says empty if every one of them does.
   async function get(path) {
+    let empty = null;
     for (const m of MIRRORS) {
       try {
         const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 7000);
         const r = await fetch(m + path, { signal: ctl.signal }); clearTimeout(timer);
-        if (r.ok) return await r.json();
+        if (r.ok) { const j = await r.json(); if (!Array.isArray(j) || j.length) return j; empty = j; }
       } catch (e) {}
     }
+    if (empty) return empty;
     throw new Error('directory unreachable');
   }
   const playable = (s) => s && s.lastcheckok === 1 && /^https:/.test(s.url_resolved || '') &&
@@ -114,6 +120,7 @@
     const right = await side(['Fox News', 'Newsmax']), left = await side(['MSNBC', 'CNN']);
     if (right && left) pick.push(station(right, 'NATIONAL'), station(left, 'NATIONAL'));
     if (pick.length) { saved.lists[key] = { at: Date.now(), list: pick }; save(); }
+    else if (c && c.list.length) return c.list;   // V200: same for NEWS/TALK
     return pick;
   }
   async function stations(band) {
@@ -136,6 +143,7 @@
       if (pick.length >= PER_BAND) break;
     }
     if (pick.length) { saved.lists[band.id] = { at: Date.now(), list: pick }; save(); }
+    else if (c && c.list.length) return c.list;   // V200: nothing new from any server: keep the last good list, however old, over an empty dial
     return pick;
   }
 
