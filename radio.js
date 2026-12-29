@@ -39,9 +39,9 @@
   const KEY = 'risingcode_radio';
   const MIRRORS = ['de1', 'de2', 'fi1', 'nl1', 'at1'].map(s => `https://${s}.api.radio-browser.info`).concat('https://all.api.radio-browser.info');
   const BANDS = [
-    { id: '70s', tags: ['70s', '1970s'] },   // V200: the spelled-out decade too, in case a tag goes missing
-    { id: '80s', tags: ['80s', '1980s'] },
-    { id: '90s', tags: ['90s', '1990s'] },
+    { id: '70s', tags: ['1970s', '70s'] },   // V200: around Dec 25, 2026 the directory renamed its decade tags
+    { id: '80s', tags: ['1980s', '80s'] },   // to four digits (70s became 1970s); an exact search for '70s'
+    { id: '90s', tags: ['1990s', '90s'] },   // now finds nothing, so the four-digit tag goes first
     { id: '00s', tags: ['2000s', '00s'] },
     { id: '10s', tags: ['2010s', '10s'] },
     { id: '20s', tags: ['2020s', 'top 40'] },
