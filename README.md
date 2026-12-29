@@ -43,6 +43,14 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+## V200: the 70s, 80s and 90s come back on the radio (Dec 29, 2026)
+
+William: "The 70s, 80s, and 90s, none of it's broadcasting ... when I move up to the 2000s, them stations work." On the iPad and the Chromebook alike, those three decades said NOTHING PLAYABLE.
+
+The cause, found by William opening the directory's own search in his browser: around Dec 25, 2026 Radio Browser renamed its decade tags to four digits. Stations that were tagged `70s` are now tagged `1970s` (and `1980s`, `1990s`, `2000s`, `2010s`). The radio searched for the exact tag `70s`, which every server now answers with an empty list (`[]`), while an exact search for `2000s` still works, which is why the 2000s kept playing.
+
+In `radio.js`: the 70s, 80s and 90s now search `1970s`, `1980s` and `1990s` first, with the old short tags kept as a second try. Two safety nets so one bad answer can't blank a decade again: an empty answer from one directory server now means "ask the next server," and if no server has anything, a decade (or NEWS/TALK) keeps its last good station list, however old, instead of an empty dial.
+
 ## V199: diabetic-friendly swaps in the Kitchen (Dec 7, 2026)
 
 William: "Isn't there another way for the app to give you diabetic friendly recipes? ... it could be right under that search bar", and from what Chris worked out: almond flour instead of white flour ("You can make cake with it ... thin crust pizza"), monk fruit instead of sugar or artificial sweetener.
