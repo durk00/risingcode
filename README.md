@@ -43,6 +43,14 @@ Full plain-English instructions are in the app: Menu → **HOW THE APP WORKS** (
 
 
 
+## V201: the TV plays its movies again (Dec 30, 2026)
+
+William: on the TV, the picture showed, but tapping ▶ only got "a circle that just keeps going around," on every decade, small screen or full screen. The radio was fine.
+
+The TV handed every movie to the Internet Archive's own web player (archive.org/embed) inside a frame. That player drew the picture but never got the movie going, so the fix takes it out of the middle. The new `tvplayer.js` asks the Archive for the movie's list of files (its public metadata page), picks the best video file (the Archive's own web copies first, then the uploaded MP4s, then Ogg on the Chromebook only), and plays it in the browser's built-in video player, which the iPad and the Chromebook both have. The picture still shows first, and ▶ starts it.
+
+If a file won't play, the next one is tried. If none will, or the file list can't be reached, it falls back to the Archive's player as before. And if a movie still hasn't started 20 seconds after ▶, a small OPEN ON ARCHIVE.ORG button comes up on the picture, so there's always a way to the movie. `tv.js` only changed where it used to build the frame; the channels, the guide and the lists are untouched.
+
 ## V200: the 70s, 80s and 90s come back on the radio (Dec 29, 2026)
 
 William: "The 70s, 80s, and 90s, none of it's broadcasting ... when I move up to the 2000s, them stations work." On the iPad and the Chromebook alike, those three decades said NOTHING PLAYABLE.
