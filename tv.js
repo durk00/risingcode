@@ -167,6 +167,8 @@
     const m = list[idx]; saved.idx[ch.id] = idx; save(); render();
     snow(() => {
       if (!on || list[idx] !== m) return;
+      // V201: played in the browser's own video player (tvplayer.js); the Archive's player is the fallback
+      if (window.TVPlayer) { scr().innerHTML = ''; TVPlayer.load(scr(), m.id, m.title, () => on && list[idx] === m); return; }
       scr().innerHTML = `<iframe src="https://archive.org/embed/${encodeURIComponent(m.id)}" allow="autoplay; fullscreen" allowfullscreen title="${m.title.replace(/"/g, '')}"></iframe>`;
     });
   }
